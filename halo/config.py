@@ -1,0 +1,81 @@
+"""Settings in %APPDATA%\\Halo\\config.json, merged over the defaults below."""
+import copy
+import json
+import os
+import pathlib
+import threading
+
+APP_DIR = pathlib.Path(os.environ.get("APPDATA", str(pathlib.Path.home()))) / "Halo"
+CONFIG_PATH = APP_DIR / "config.json"
+USER_SCENES_PATH = APP_DIR / "scenes.json"
+LOG_PATH = APP_DIR / "halo.log"
+
+DEFAULTS = {
+    "device": {"port": "auto", "baud": 460800, "fps": 100},
+    # Clockwise from the bottom of the left side (verified on the real strip).
+    "layout": {"segments": [["left", 13], ["top", 26], ["right", 13], ["bottom", 28]]},
+    "capture": {"monitor": "primary", "fps": 60, "depth": 0.14, "letterbox": True},
+    "look": {
+        "brightness": 0.85,
+        "saturation": 1.15,
+        "gamma": 2.2,
+        "warmth": 0.0,
+        "smoothing": "normal",          # soft | normal | instant
+        "white_balance": [1.0, 1.0, 1.0],
+    },
+    "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
+    "hotkey": "ctrl+alt+l",
+    "ai": {
+        "provider": "claude_code",      # claude_code | openai | ollama | none
+        "openai_api_key": "",
+        "openai_model": "gpt-4o-mini",
+        "claude_model": "haiku",
+        "ollama_model": "qwen3.5:0.8b",
+        "timeout": 90,
+    },
+    "close_ambit": True,
+    "api_port": 47800,
+}
+
+
+def _merge(base, over):
+    out = copy.deepcopy(base)
+    for k, v in (over or {}).items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+class Config:
+    def __init__(self):
+        APP_DIR.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if CONFIG_PATH.exists():
+            try:
+                data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        self.data = _merge(DEFAULTS, data)
+        self._lock = threading.Lock()
+        self._timer = None
+        if not CONFIG_PATH.exists():
+            self.save()
+
+    def __getitem__(self, key):
+        return self.data[key]
+
+    def save_soon(self, delay=1.0):
+        with self._lock:
+            if self._timer:
+                self._timer.cancel()
+            self._timer = threading.Timer(delay, self.save)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def save(self):
+        with self._lock:
+            tmp = CONFIG_PATH.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
+            os.replace(tmp, CONFIG_PATH)

@@ -1,0 +1,183 @@
+"""Optional AI brain: turns free text into Halo actions (JSON). Pluggable providers.
+
+provider = "claude_code"  -> runs the local `claude -p` CLI (uses your Claude Pro login, no API key)
+provider = "openai"       -> OpenAI Chat Completions with ai.openai_api_key
+provider = "ollama"       -> local model via http://127.0.0.1:11434
+provider = "none"         -> disabled
+"""
+import json
+import logging
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import urllib.error
+import urllib.request
+
+from .colorutil import is_hex
+from .config import APP_DIR
+from .effects import MOTIONS
+
+log = logging.getLogger("halo.ai")
+
+SYSTEM = """You control "Halo", an 80-LED ambient light strip around a PC monitor.
+Reply with ONLY one JSON object (no prose, no code fences):
+{"say": "<short confirmation, max 8 words>", "actions": [ ... ]}
+
+Allowed actions (use only what is needed):
+  {"power": true|false}
+  {"scene": "<one of: %(scenes)s>"}
+  {"scene_def": {"name": "<1-3 words>", "palette": ["#rrggbb", ... 2-6 colours, dark to light],
+                 "motion": "<one of: %(motions)s>", "speed": 0-1, "intensity": 0-1,
+                 "brightness": 0-1, "accent": "#rrggbb"}, "save": true}
+  {"mode": "screen"}                       sync to the monitor picture
+  {"mode": "music", "style": "spectrum"|"pulse"}
+  {"brightness": 0-1}  {"warmth": -1..1}  {"saturation": 0.5-2}  {"smoothing": "soft"|"normal"|"instant"}
+
+Motions: static=solid gradient, breathe=slow pulse, wave=colours travel around, drift=organic slow
+blobs (nature), wind=gusts sweeping across, aurora=ribbons on top, fire=flames, candle=flicker,
+twinkle=stars/sparkles, rainbow=hue cycle, ocean=rolling waves.
+Prefer an existing scene when it clearly fits. For creative or descriptive requests, design a
+scene_def with a palette and motion that really evoke it and set "save": true.
+"""
+
+
+def build_prompt(text, scenes, state):
+    return SYSTEM % {"scenes": ", ".join(sorted(scenes)), "motions": ", ".join(MOTIONS)} + \
+        f"\nCurrent state: {json.dumps(state)}\nUser request: {text}\n"
+
+
+def extract_json(text):
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+    i, j = text.find("{"), text.rfind("}")
+    if i < 0 or j <= i:
+        raise ValueError(f"no JSON in reply: {text[:200]!r}")
+    return json.loads(text[i:j + 1])
+
+
+def _num(v, lo, hi, default=None):
+    try:
+        return max(lo, min(hi, float(v)))
+    except (TypeError, ValueError):
+        return default
+
+
+def sanitize(obj, scenes):
+    """Keep only valid, clamped actions."""
+    out = []
+    for a in obj.get("actions", []) if isinstance(obj, dict) else []:
+        if not isinstance(a, dict):
+            continue
+        c = {}
+        if isinstance(a.get("power"), bool):
+            c["power"] = a["power"]
+        if isinstance(a.get("scene"), str) and a["scene"].lower() in scenes:
+            c["scene"] = a["scene"].lower()
+        sd = a.get("scene_def")
+        if isinstance(sd, dict):
+            pal = [p for p in sd.get("palette", []) if is_hex(p)][:6]
+            if pal:
+                c["scene_def"] = {
+                    "name": re.sub(r"[^a-zA-Z0-9 \-]", "", str(sd.get("name", "ai scene")))[:30] or "ai scene",
+                    "palette": pal,
+                    "motion": sd.get("motion") if sd.get("motion") in MOTIONS else "drift",
+                    "speed": _num(sd.get("speed"), 0, 1, 0.35),
+                    "intensity": _num(sd.get("intensity"), 0, 1, 0.5),
+                    "brightness": _num(sd.get("brightness"), 0.05, 1, 0.75),
+                    "accent": sd.get("accent") if is_hex(sd.get("accent", "")) else pal[-1],
+                }
+                c["save"] = bool(a.get("save", True))
+        if a.get("mode") in ("screen", "music"):
+            c["mode"] = a["mode"]
+            if a.get("style") in ("spectrum", "pulse"):
+                c["style"] = a["style"]
+        for k, lo, hi in (("brightness", 0.02, 1), ("warmth", -1, 1), ("saturation", 0.3, 2)):
+            v = _num(a.get(k), lo, hi)
+            if v is not None:
+                c[k] = v
+        if a.get("smoothing") in ("soft", "normal", "instant"):
+            c["smoothing"] = a["smoothing"]
+        if c:
+            out.append(c)
+    say = str(obj.get("say", ""))[:60] if isinstance(obj, dict) else ""
+    return out, say
+
+
+# ----------------------------------------------------------------- providers
+def _claude_exe():
+    exe = shutil.which("claude")
+    if exe:
+        return exe
+    p = pathlib.Path.home() / ".local" / "bin" / "claude.exe"
+    return str(p) if p.exists() else None
+
+
+def ask_claude_code(prompt, cfg):
+    exe = _claude_exe()
+    if not exe:
+        raise RuntimeError("Claude Code CLI ('claude') not found")
+    cmd = [exe, "-p", prompt, "--output-format", "json"]
+    if cfg.get("claude_model"):
+        cmd += ["--model", cfg["claude_model"]]
+    work = APP_DIR / "ai-workdir"
+    work.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8",
+                       timeout=cfg.get("timeout", 90), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if r.returncode != 0 and not r.stdout.strip():
+        raise RuntimeError(f"claude exited {r.returncode}: {r.stderr.strip()[:300]}")
+    env = json.loads(r.stdout)
+    if env.get("is_error"):
+        raise RuntimeError(str(env.get("result", "claude error"))[:300])
+    return env.get("result", "")
+
+
+def ask_openai(prompt, cfg):
+    key = cfg.get("openai_api_key") or os.environ.get("OPENAI_API_KEY", "")
+    if not key:
+        raise RuntimeError("No OpenAI API key (set ai.openai_api_key in config.json)")
+    body = {"model": cfg.get("openai_model", "gpt-4o-mini"),
+            "messages": [{"role": "user", "content": prompt}],
+            "response_format": {"type": "json_object"}, "temperature": 0.7}
+    req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=cfg.get("timeout", 90)) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"OpenAI HTTP {e.code}: {e.read()[:300]!r}") from None
+    return data["choices"][0]["message"]["content"]
+
+
+def ask_ollama(prompt, cfg):
+    body = {"model": cfg.get("ollama_model", "qwen3.5:0.8b"), "stream": False, "format": "json",
+            "messages": [{"role": "user", "content": prompt}]}
+    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=cfg.get("timeout", 90)) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"Ollama not reachable ({e.reason}); start it with 'ollama serve'") from None
+    return data["message"]["content"]
+
+
+PROVIDERS = {"claude_code": ask_claude_code, "openai": ask_openai, "ollama": ask_ollama}
+
+
+def enabled(cfg_ai):
+    return cfg_ai.get("provider") in PROVIDERS
+
+
+def ask(text, scenes, state, cfg_ai):
+    """Returns (actions, say). Raises RuntimeError on failure."""
+    fn = PROVIDERS.get(cfg_ai.get("provider"))
+    if fn is None:
+        raise RuntimeError("AI is disabled (set ai.provider in config.json)")
+    reply = fn(build_prompt(text, scenes, state), cfg_ai)
+    log.info("AI reply: %s", reply[:500])
+    actions, say = sanitize(extract_json(reply), scenes)
+    if not actions:
+        raise RuntimeError("AI reply had no usable actions")
+    return actions, say
