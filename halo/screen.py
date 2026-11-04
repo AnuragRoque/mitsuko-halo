@@ -6,6 +6,8 @@ import numpy as np
 from .capture import Capture
 from .colorutil import SRGB_TO_LIN, saturate
 
+ASPECTS = {"16:9": 16 / 9, "21:9": 64 / 27, "4:3": 4 / 3}
+
 
 class ScreenMode:
     smooth = True          # use the engine's adaptive smoothing
@@ -24,7 +26,8 @@ class ScreenMode:
     def activate(self):
         c = self.cfg["capture"]
         if self.capture is None:
-            self.capture = Capture(self._on_frame, monitor=c["monitor"], fps=c["fps"])
+            self.capture = Capture(self._on_frame, monitor=c["monitor"], fps=c["fps"],
+                                   monitor_name=c.get("monitor_name"))
         self.capture.start()
 
     def deactivate(self):
@@ -38,7 +41,14 @@ class ScreenMode:
     def _on_frame(self, rgb):
         h, w, _ = rgb.shape
         flat = rgb.reshape(-1, 3)                               # small copy (160x90)
-        rect = self._content_rect(rgb) if self.cfg["capture"]["letterbox"] else (0, 0, w, h)
+        c = self.cfg["capture"]
+        aspect = c.get("aspect", "auto") if c.get("letterbox", True) else "off"
+        if aspect == "auto":
+            rect = self._content_rect(rgb)
+        elif aspect in ASPECTS:
+            rect = self._fixed_rect(w, h, ASPECTS[aspect])
+        else:
+            rect = (0, 0, w, h)
         idx, wts, starts = self._weights(w, h, rect)
         vals = SRGB_TO_LIN[flat[idx]] * wts[:, None]            # only the pixels the LEDs see
         tgt = np.add.reduceat(vals, starts, axis=0)
@@ -94,6 +104,15 @@ class ScreenMode:
             self._cache.clear()
         self._cache[key] = hit
         return hit
+
+    @staticmethod
+    def _fixed_rect(w, h, ratio):
+        """Crop for a known movie shape (Ambit's 16:9 / 21:9 / 4:3 Movie presets)."""
+        if ratio > w / h:                                        # wider: bars top & bottom
+            y0 = int(round((h - w / ratio) / 2))
+            return (0, y0, w, h - y0)
+        x0 = int(round((w - h * ratio) / 2))                     # narrower: bars left & right
+        return (x0, 0, w - x0, h)
 
     def _content_rect(self, rgb):
         """Detect movie black bars so LEDs follow the picture, not the bars."""

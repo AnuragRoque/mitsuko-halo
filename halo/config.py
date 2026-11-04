@@ -12,9 +12,11 @@ LOG_PATH = APP_DIR / "halo.log"
 
 DEFAULTS = {
     "device": {"port": "auto", "baud": 460800, "fps": 100},
-    # Clockwise from the bottom of the left side (verified on the real strip).
-    "layout": {"segments": [["left", 13], ["top", 26], ["right", 13], ["bottom", 28]]},
-    "capture": {"monitor": "primary", "fps": 60, "depth": 0.14, "letterbox": True},
+    # Clockwise from the bottom of the left side. auto = read from the strip's info bytes
+    # (AStrip 5: left 14, top 26, right 14, bottom 13+13); segments are the fallback.
+    "layout": {"auto": True, "segments": [["left", 14], ["top", 26], ["right", 14], ["bottom", 26]]},
+    "capture": {"monitor": "primary", "monitor_name": None, "fps": 60, "depth": 0.14, "letterbox": True,
+                "aspect": "auto"},          # auto | off | 16:9 | 21:9 | 4:3
     "look": {
         "brightness": 0.85,
         "saturation": 1.15,

@@ -849,19 +849,37 @@ class ScreenPage(QWidget):
                            lambda x: ap([{"saturation": x, "preview": True}]), lambda x: f"{x:.2f}x"))
         v.addWidget(Slider("Edge depth", 0.05, 0.30, eng.cfg["capture"]["depth"], self._depth,
                            lambda x: f"{round(x * 100)}%"))
-        self.letterbox = QCheckBox("Ignore movie black bars")
-        self.letterbox.setChecked(bool(eng.cfg["capture"]["letterbox"]))
-        self.letterbox.toggled.connect(self._letterbox)
-        v.addWidget(self.letterbox)
+        arow = QHBoxLayout()
+        arow.addWidget(label("Movie black bars"))
+        self.aspect = QComboBox()
+        for t, k in (("Detect automatically", "auto"), ("21:9 movie (bars top & bottom)", "21:9"),
+                     ("4:3 (bars left & right)", "4:3"), ("16:9 (no crop)", "16:9"), ("Off - use the whole screen", "off")):
+            self.aspect.addItem(t, k)
+        c = eng.cfg["capture"]
+        cur = c.get("aspect", "auto") if c.get("letterbox", True) else "off"
+        self.aspect.setCurrentIndex(max(0, self.aspect.findData(cur)))
+        self.aspect.currentIndexChanged.connect(self._aspect)
+        arow.addWidget(self.aspect, 1)
+        v.addLayout(arow)
         mrow = QHBoxLayout()
         mrow.addWidget(label("Monitor"))
         self.monitor = QComboBox()
-        self.monitor.addItem("Primary monitor (automatic)", "primary")
-        for s in QGuiApplication.screens():
-            self.monitor.addItem(f"{s.name()}  ({s.size().width()}x{s.size().height()})", s.name())
-        idx = self.monitor.findData(eng.cfg["capture"]["monitor"])
-        self.monitor.setCurrentIndex(max(0, idx))
-        self.monitor.currentIndexChanged.connect(lambda *_: eng.set_capture_monitor(self.monitor.currentData()))
+        self.monitor.addItem("Primary monitor (automatic)", ("primary", None))
+        try:
+            from .capture import list_monitors
+            for m in list_monitors():
+                self.monitor.addItem(f"{m['name']}  ·  {m['width']}x{m['height']}{'  ·  primary' if m['primary'] else ''}"
+                                     f"  ·  {m['device']}", (m["device"], m["name"]))
+        except Exception:
+            pass
+        want = c.get("monitor", "primary")
+        for i in range(self.monitor.count()):
+            dev, name = self.monitor.itemData(i)
+            if dev == want or (c.get("monitor_name") and name == c.get("monitor_name")):
+                self.monitor.setCurrentIndex(i)
+                break
+        self.monitor.currentIndexChanged.connect(
+            lambda *_: eng.set_capture_monitor(*self.monitor.currentData()))
         mrow.addWidget(self.monitor, 1)
         v.addLayout(mrow)
         self.info = label("", "muted", wrap=True)
@@ -872,8 +890,11 @@ class ScreenPage(QWidget):
         self.st.engine.cfg["capture"]["depth"] = round(x, 3)
         self.st.engine.cfg.save_soon()
 
-    def _letterbox(self, on):
-        self.st.engine.cfg["capture"]["letterbox"] = bool(on)
+    def _aspect(self, *_):
+        k = self.aspect.currentData()
+        c = self.st.engine.cfg["capture"]
+        c["letterbox"] = k != "off"
+        c["aspect"] = k if k != "off" else c.get("aspect", "auto")
         self.st.engine.cfg.save_soon()
 
     def tick(self, s):
@@ -882,7 +903,9 @@ class ScreenPage(QWidget):
         cap = s.get("capture") or {}
         self.info.setText(f"Capture: {cap.get('output') or '-'} on {cap.get('adapter') or '-'}"
                           f"{' · running' if cap.get('running') else ' · idle'}"
-                          + (f" · {cap.get('error')}" if cap.get("error") else ""))
+                          + (f" · {cap.get('note')}" if cap.get("note") else "")
+                          + (f" · {cap.get('error')}" if cap.get("error") else "")
+                          + "\nLED layout: " + ", ".join(f"{side} {n}" for side, n in s.get("layout", [])))
 
 
 class MusicPage(QWidget):
@@ -978,6 +1001,13 @@ class SettingsPage(QWidget):
         v.addLayout(hrow)
         self.dev = label("", "muted", wrap=True)
         v.addWidget(self.dev)
+        crow = QHBoxLayout()
+        corner = QPushButton("Check LED corners (20 s)")
+        corner.clicked.connect(lambda: eng.corner_test(20))
+        crow.addWidget(corner)
+        crow.addWidget(label("At every corner you should see one red and one green LED, one on each side of the corner.",
+                             "muted", wrap=True), 1)
+        v.addLayout(crow)
         brow = QHBoxLayout()
         b1 = QPushButton("Open settings folder")
         b1.clicked.connect(lambda: os.startfile(str(APP_DIR)))

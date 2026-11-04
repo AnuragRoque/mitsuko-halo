@@ -34,6 +34,8 @@ BUILTIN = {
     "warm": {"cat": "Everyday", "palette": ["#ffb46b"], "motion": "static", "brightness": 0.75,
              "tags": ["warm light", "warm lights", "warm white", "2700k", "yellow light"]},
     "cool white": {"cat": "Everyday", "palette": ["#e8f0ff"], "motion": "static", "brightness": 0.8, "tags": ["white", "cool", "bright white"]},
+    "natural white": {"cat": "Everyday", "palette": ["#ffd9b0"], "motion": "static", "brightness": 0.8,
+                      "tags": ["natural", "neutral", "4000k", "neutral white"]},
     "study": {"cat": "Everyday", "palette": ["#fff1e0"], "motion": "static", "brightness": 0.9,
               "tags": ["focus", "reading", "read", "exam", "homework", "padhai", "concentrate"]},
     "work": {"cat": "Everyday", "palette": ["#f2f4ff", "#e6ecff"], "motion": "static", "brightness": 0.8,

@@ -34,10 +34,20 @@ def _clamp(v, lo, hi):
 class Engine:
     def __init__(self, cfg):
         self.cfg = cfg
-        self.layout = Layout(cfg["layout"]["segments"])
-        n = self.layout.n
         d = cfg["device"]
-        self.device = LedDevice(n=n, port=d["port"], baud=d["baud"])
+        self.device = LedDevice(n=80, port=d["port"], baud=d["baud"])
+        segs = cfg["layout"]["segments"]
+        if segs == [["left", 13], ["top", 26], ["right", 13], ["bottom", 28]]:      # old, slightly wrong map
+            segs = cfg["layout"]["segments"] = [["left", 14], ["top", 26], ["right", 14], ["bottom", 26]]
+        if cfg["layout"].get("auto", True) and self.device.connect():
+            detected = self.device.layout_segments()
+            if detected:
+                if detected != segs:
+                    log.info("LED layout from the strip: %s (was %s)", detected, segs)
+                segs = cfg["layout"]["segments"] = detected
+        self.layout = Layout(segs)
+        self.device.set_count(self.layout.n)
+        n = self.layout.n
         self.fps = int(d["fps"])
         self.cur = np.zeros((n, 3), np.float32)
         self.out = np.zeros((n, 3), np.uint8)
@@ -147,16 +157,45 @@ class Engine:
         sc = self.scenes.get(key) if key else None
         return sc.get("title", key) if sc else (key or "")
 
-    def set_capture_monitor(self, monitor):
+    def corner_test(self, seconds=20):
+        """Light the LED on each side of every corner (red = end of a side, green = start of the next)."""
+        with self._lock:
+            prev = (self.mode_name, self.scene_name, self.scene_def)
+            n, leds, start = self.layout.n, ["#000000"] * self.layout.n, 0
+            for _, count in self.layout.segments:
+                leds[start % n] = "#00ff00"
+                leds[(start - 1) % n] = "#ff0000"
+                start += count
+            self.activate_scene_def({"title": "Corner check", "motion": "paint", "leds": leds}, save=False)
+
+        def restore():
+            mode, key, sd = prev
+            with self._lock:
+                if key and key in self.scenes:
+                    self.activate_scene(key, save=False)
+                elif mode == "custom" and sd:
+                    self.activate_scene_def(sd, save=False)
+                elif mode == "music":
+                    self.activate_music(self.state.get("music_style", "spectrum"), save=False)
+                else:
+                    self.activate_screen(save=False)
+
+        t = threading.Timer(seconds, restore)
+        t.daemon = True
+        t.start()
+
+    def set_capture_monitor(self, monitor, name=None):
         self.cfg["capture"]["monitor"] = monitor or "primary"
+        self.cfg["capture"]["monitor_name"] = name
         with self._lock:
             cap = self.screen.capture
             if cap is not None:
                 running = cap.running
                 cap.stop()
-                cap.monitor = self.cfg["capture"]["monitor"]
+                cap.monitor, cap.monitor_name = self.cfg["capture"]["monitor"], name
                 if running:
                     cap.start()
+        log.info("capture monitor -> %s (%s)", monitor, name)
         self.cfg.save_soon()
 
     def current_scene_dict(self):
@@ -287,8 +326,9 @@ class Engine:
             "device": self.device.status,
             "port": self.device.port,
             "fps": round(self.stats["fps"], 1),
-            "capture": {"adapter": cap.adapter, "output": cap.output, "error": cap.error,
+            "capture": {"adapter": cap.adapter, "output": cap.output, "error": cap.error, "note": cap.note,
                         "running": cap.running} if cap else None,
+            "layout": [list(s) for s in self.layout.segments],
             "music_alive": self.analyzer.alive,
             "avg_rgb": [int(v) for v in avg],
             "scenes": sorted(self.scenes),
