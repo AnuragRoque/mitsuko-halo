@@ -8,7 +8,7 @@ dist/
 venv/
 env/
 .env
-
+x
 # Native build intermediates (halo/halo_capture.dll itself is tracked so
 # running Halo doesn't need a compiler; rebuild with native/build.cmd)
 native/*.o
@@ -32,3 +32,6 @@ scenes.json
 Thumbs.db
 desktop.ini
 .DS_Store
+
+
+reverse_docs_engineering_of_ambit/

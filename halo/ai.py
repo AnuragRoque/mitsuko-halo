@@ -17,7 +17,8 @@ import urllib.request
 
 from .colorutil import is_hex
 from .config import APP_DIR
-from .effects import MOTIONS
+from .effects import MOTION_INFO, MOTIONS, OVERLAYS
+from .scenes import find as find_scene
 
 log = logging.getLogger("halo.ai")
 
@@ -27,24 +28,33 @@ Reply with ONLY one JSON object (no prose, no code fences):
 
 Allowed actions (use only what is needed):
   {"power": true|false}
-  {"scene": "<one of: %(scenes)s>"}
-  {"scene_def": {"name": "<1-3 words>", "palette": ["#rrggbb", ... 2-6 colours, dark to light],
-                 "motion": "<one of: %(motions)s>", "speed": 0-1, "intensity": 0-1,
-                 "brightness": 0-1, "accent": "#rrggbb"}, "save": true}
+  {"scene": "<title of an existing scene, e.g. one of: %(scenes)s>"}
+  {"scene_def": {"title": "<1-3 words>", "palette": ["#rrggbb", ... 1-6 colours],
+                 "motion": "<one of: %(motions)s>", "overlay": "<one of: %(overlays)s>",
+                 "speed": 0-1, "intensity": 0-1, "brightness": 0-1,
+                 "background": 0-1, "tail": 0-1, "count": 1-8, "direction": "cw"|"ccw"|"mirror",
+                 "accent": "#rrggbb"}, "save": true}
   {"mode": "screen"}                       sync to the monitor picture
-  {"mode": "music", "style": "spectrum"|"pulse"}
+  {"mode": "music", "style": "spectrum"|"pulse"|"vu"|"random"}
   {"brightness": 0-1}  {"warmth": -1..1}  {"saturation": 0.5-2}  {"smoothing": "soft"|"normal"|"instant"}
+  Tweak the running scene: {"background": 0} (other LEDs fully off), {"tail": 0-1}, {"count": n},
+  {"direction": ...}, {"speed": 0-1}, {"overlay": ...}
 
-Motions: static=solid gradient, breathe=slow pulse, wave=colours travel around, drift=organic slow
-blobs (nature), wind=gusts sweeping across, aurora=ribbons on top, fire=flames, candle=flicker,
-twinkle=stars/sparkles, rainbow=hue cycle, ocean=rolling waves.
+Motions: %(motion_help)s
+background = brightness of the LEDs that are not lit by moving lights/sparkles; 0 = OFF. Use 0
+whenever the user wants "others off", fairy/serial lights, a single moving light, etc.
+Avoid near-white colours unless the user asks for white.
 Prefer an existing scene when it clearly fits. For creative or descriptive requests, design a
 scene_def with a palette and motion that really evoke it and set "save": true.
 """
 
 
 def build_prompt(text, scenes, state):
-    return SYSTEM % {"scenes": ", ".join(sorted(scenes)), "motions": ", ".join(MOTIONS)} + \
+    titles = sorted({sc.get("title", k) for k, sc in scenes.items() if sc.get("source") in ("halo", "custom")})
+    cats = sorted({sc.get("category", "") for sc in scenes.values() if sc.get("source") == "ambit"})
+    motion_help = "; ".join(f"{k}={v[1]}" for k, v in MOTION_INFO.items())
+    return SYSTEM % {"scenes": ", ".join(titles) + f" (plus Ambit presets in: {', '.join(cats)})",
+                     "motions": ", ".join(MOTIONS), "overlays": ", ".join(OVERLAYS), "motion_help": motion_help} + \
         f"\nCurrent state: {json.dumps(state)}\nUser request: {text}\n"
 
 
@@ -73,26 +83,46 @@ def sanitize(obj, scenes):
         c = {}
         if isinstance(a.get("power"), bool):
             c["power"] = a["power"]
-        if isinstance(a.get("scene"), str) and a["scene"].lower() in scenes:
-            c["scene"] = a["scene"].lower()
+        if isinstance(a.get("scene"), str):
+            key = find_scene(scenes, a["scene"])
+            if key:
+                c["scene"] = key
         sd = a.get("scene_def")
         if isinstance(sd, dict):
             pal = [p for p in sd.get("palette", []) if is_hex(p)][:6]
             if pal:
+                title = sd.get("title") or sd.get("name") or "ai scene"
                 c["scene_def"] = {
-                    "name": re.sub(r"[^a-zA-Z0-9 \-]", "", str(sd.get("name", "ai scene")))[:30] or "ai scene",
+                    "title": re.sub(r"[^a-zA-Z0-9 \-]", "", str(title))[:30] or "ai scene",
                     "palette": pal,
                     "motion": sd.get("motion") if sd.get("motion") in MOTIONS else "drift",
+                    "overlay": sd.get("overlay") if sd.get("overlay") in OVERLAYS else "none",
+                    "direction": sd.get("direction") if sd.get("direction") in ("cw", "ccw", "mirror") else "cw",
                     "speed": _num(sd.get("speed"), 0, 1, 0.35),
                     "intensity": _num(sd.get("intensity"), 0, 1, 0.5),
                     "brightness": _num(sd.get("brightness"), 0.05, 1, 0.75),
+                    "background": _num(sd.get("background"), 0, 1, 0.0),
+                    "tail": _num(sd.get("tail"), 0, 1, 0.3),
+                    "count": int(_num(sd.get("count"), 1, 8, 1)),
                     "accent": sd.get("accent") if is_hex(sd.get("accent", "")) else pal[-1],
                 }
                 c["save"] = bool(a.get("save", True))
         if a.get("mode") in ("screen", "music"):
             c["mode"] = a["mode"]
-            if a.get("style") in ("spectrum", "pulse"):
+            if a.get("style") in ("spectrum", "pulse", "vu", "random"):
                 c["style"] = a["style"]
+        for k, lo, hi in (("background", 0, 1), ("tail", 0, 1), ("speed", 0, 1)):
+            if "scene_def" not in c and k in a:
+                v = _num(a.get(k), lo, hi)
+                if v is not None:
+                    c[k] = v
+        if "scene_def" not in c:
+            if a.get("direction") in ("cw", "ccw", "mirror"):
+                c["direction"] = a["direction"]
+            if a.get("overlay") in OVERLAYS:
+                c["overlay"] = a["overlay"]
+            if "count" in a and _num(a.get("count"), 1, 8) is not None:
+                c["count"] = int(_num(a["count"], 1, 8))
         for k, lo, hi in (("brightness", 0.02, 1), ("warmth", -1, 1), ("saturation", 0.3, 2)):
             v = _num(a.get(k), lo, hi)
             if v is not None:

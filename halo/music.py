@@ -16,6 +16,7 @@ RATE, BLOCK, NB = 48000, 1024, 24
 class AudioAnalyzer:
     def __init__(self):
         self.bands = np.zeros(NB, np.float32)      # 0..1 per band (bass -> treble)
+        self.range_db = 42.0                       # smaller = more sensitive
         self.level = 0.0
         self.beat = 0.0
         self.alive = False
@@ -76,7 +77,8 @@ class AudioAnalyzer:
         e = np.bincount(self._bin_band[self._valid], weights=mag[self._valid], minlength=NB) / self._counts
         db = 20 * np.log10(e + 1e-9)
         self._peak = np.maximum(db, self._peak - 0.06)                 # slow automatic gain
-        norm = np.clip((db - (self._peak - 42.0)) / 42.0, 0, 1)
+        rng = self.range_db
+        norm = np.clip((db - (self._peak - rng)) / rng, 0, 1)
         if self._peak.max() < -75:                                     # silence
             norm[:] = 0
         up = norm > self._smooth
@@ -92,16 +94,31 @@ class AudioAnalyzer:
             self.beat = 1.0
 
 
+MUSIC_STYLES = {
+    "spectrum": "Spectrum: bass at the bottom middle, treble at the top",
+    "pulse": "Pulse: the whole strip pulses with the beat",
+    "vu": "VU meter: level fills up both sides from the bottom",
+    "random": "Random: beats light random LEDs",
+}
+DEFAULT_MUSIC_PALETTE = ["#ff0055", "#ff6a00", "#ffd000", "#00e0ff", "#7a5cff"]
+
+
 class MusicMode:
     smooth = False
 
-    def __init__(self, layout, analyzer, style="spectrum", palette=None):
+    def __init__(self, layout, analyzer, style="spectrum", palette=None, breathe=False):
         self.layout = layout
         self.an = analyzer
-        self.style = style
-        pal = palette or ["#ff0055", "#ff6a00", "#ffd000", "#00e0ff", "#7a5cff"]
+        self.style = style if style in MUSIC_STYLES else "spectrum"
+        self.custom_palette = bool(palette)
+        pal = palette or DEFAULT_MUSIC_PALETTE
         self._pal = srgb_to_linear(np.array([hex_to_rgb(c) for c in pal], np.float32))
+        self.breathe = breathe
         self._hue = 0.0
+        self._peak = 0.0
+        self._rcol = np.zeros((layout.n, 3), np.float32)
+        self._rlvl = np.zeros(layout.n, np.float32)
+        self._rng = np.random.default_rng()
 
     def activate(self):
         self.an.start()
@@ -109,8 +126,15 @@ class MusicMode:
     def deactivate(self):
         self.an.stop()
 
-    def _pal_at(self, s):
+    def _pal_at(self, s, cyclic=False):
         n = len(self._pal)
+        if n == 1:
+            return np.broadcast_to(self._pal[0], (len(s), 3)).copy()
+        if cyclic:
+            pos = (np.asarray(s) % 1.0) * n
+            i0 = np.floor(pos).astype(int) % n
+            f = (pos - np.floor(pos))[:, None]
+            return self._pal[i0] * (1 - f) + self._pal[(i0 + 1) % n] * f
         pos = np.clip(s, 0, 1) * (n - 1)
         i0 = np.clip(np.floor(pos).astype(int), 0, n - 2)
         f = (pos - i0)[:, None]
@@ -123,11 +147,29 @@ class MusicMode:
         if self.style == "pulse":
             self._hue = (self._hue + dt * 0.02 + (0.07 if beat >= 0.99 else 0.0)) % 1.0
             lvl = min(1.0, an.level * 1.3 + beat * 0.35)
-            col = srgb_to_linear(hsv_to_rgb(self._hue + L.sym * 0.12, 1.0, 1.0))
-            return (col * (0.06 + 0.94 * lvl ** 1.4)).astype(np.float32)
-        # spectrum: bass at the bottom middle, treble at the top middle, mirrored left/right
-        pos = L.sym * (len(an.bands) - 1)
-        v = np.interp(pos, np.arange(len(an.bands)), an.bands)
-        col = self._pal_at(L.sym) * (0.03 + 0.97 * v ** 1.6)[:, None]
-        col += beat * 0.18
-        return np.clip(col, 0, 1).astype(np.float32)
+            if self.custom_palette:
+                col = self._pal_at(self._hue + L.sym * 0.12, cyclic=True)
+            else:
+                col = srgb_to_linear(hsv_to_rgb(self._hue + L.sym * 0.12, 1.0, 1.0))
+            out = col * (0.06 + 0.94 * lvl ** 1.4)
+        elif self.style == "vu":
+            lvl = min(1.0, an.level * 1.6 + beat * 0.15)
+            self._peak = max(lvl, self._peak - dt * 0.45)
+            fill = np.clip((lvl - L.sym) / 0.05 + 0.5, 0, 1)
+            peak = np.exp(-((L.sym - self._peak) / 0.025) ** 2)
+            out = self._pal_at(L.sym) * fill[:, None] + self._pal_at(np.full(L.n, self._peak)) * peak[:, None]
+        elif self.style == "random":
+            self._rlvl *= np.exp(-dt * 3.0)
+            births = self._rng.random(L.n) < (beat >= 0.99) * 0.18 + dt * an.level * 3.0
+            if births.any():
+                self._rcol[births] = self._pal[self._rng.integers(0, len(self._pal), int(births.sum()))]
+                self._rlvl[births] = 1.0
+            base = self._pal_at(L.sym) * (0.03 + 0.12 * float(an.bands[:5].mean()))
+            out = base + self._rcol * self._rlvl[:, None]
+        else:   # spectrum: bass at the bottom middle, treble at the top middle, mirrored left/right
+            pos = L.sym * (len(an.bands) - 1)
+            v = np.interp(pos, np.arange(len(an.bands)), an.bands)
+            out = self._pal_at(L.sym) * (0.03 + 0.97 * v ** 1.6)[:, None] + beat * 0.18
+        if self.breathe:
+            out = out * (0.75 + 0.25 * np.sin(2 * np.pi * t * 0.25))
+        return np.clip(out, 0, 1).astype(np.float32)

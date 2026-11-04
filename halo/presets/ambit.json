@@ -1,0 +1,2462 @@
+{
+ "source": "Ambit 3.8.0",
+ "scenes": [
+  {
+   "key": "ambit:worldcup1",
+   "title": "World Cup 1",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#ffffff",
+    "#0c21b0"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.69,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup2",
+   "title": "World Cup 2",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#087b00",
+    "#ff0000",
+    "#ffffff"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.6,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup3",
+   "title": "World Cup 3",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#fcfff5"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup4",
+   "title": "World Cup 4",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#007b07",
+    "#ff0000"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup5",
+   "title": "World Cup 5",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#0900bd",
+    "#ffffff"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup6",
+   "title": "World Cup 6",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#0012ef",
+    "#007b07",
+    "#ffe913"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup7",
+   "title": "World Cup 7",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#0020e4",
+    "#ff0000",
+    "#fbd200"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup8",
+   "title": "World Cup 8",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#007b00",
+    "#ffffff"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup9",
+   "title": "World Cup 9",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#267b00",
+    "#ffeb00",
+    "#ff0000"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup10",
+   "title": "World Cup 10",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#ffaa00",
+    "#2cff00",
+    "#ffffff"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup11",
+   "title": "World Cup 11",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#1f7b00",
+    "#ff0000",
+    "#000dec"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup12",
+   "title": "World Cup 12",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#ffde00"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup13",
+   "title": "World Cup 13",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#007b13",
+    "#1a7595",
+    "#ffffff"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup14",
+   "title": "World Cup 14",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#fbfd4b",
+    "#00074a"
+   ],
+   "motion": "symmetry",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:worldcup15",
+   "title": "World Cup 15",
+   "category": "World Cup",
+   "source": "ambit",
+   "palette": [
+    "#eecb00",
+    "#3672ff",
+    "#ffffff"
+   ],
+   "motion": "gradient",
+   "overlay": "rise",
+   "speed": 0.5,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:spring",
+   "title": "Spring",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#aaf963",
+    "#328500"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.99,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:summer",
+   "title": "Summer",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#c2ef05",
+    "#ff9205"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.97,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:autumn",
+   "title": "Autumn",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#f6ad13",
+    "#f35805"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 0.51,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:winter",
+   "title": "Winter",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#64ffff",
+    "#0089ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.7,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:sunrise",
+   "title": "Sunrise",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#ffd76b",
+    "#ff942b"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.56,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:morning_mist",
+   "title": "Morning mist",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#35518d",
+    "#2554ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.78,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:morning",
+   "title": "Morning",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#92cfff",
+    "#8acbff",
+    "#bbb467"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.97,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:evenfall",
+   "title": "Evenfall",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#c07923",
+    "#d84e11"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.72,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:sunset",
+   "title": "Sunset",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#9b5b21",
+    "#d41100"
+   ],
+   "motion": "gradient",
+   "overlay": "none",
+   "speed": 0.45,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:night",
+   "title": "Night",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#000b91",
+    "#340093"
+   ],
+   "motion": "flash",
+   "overlay": "breathe",
+   "speed": 0.8,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:thunderstorm",
+   "title": "Thunderstorm",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#005aa8",
+    "#bb6600",
+    "#57007c"
+   ],
+   "motion": "flash",
+   "overlay": "sparkle",
+   "speed": 0.81,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:cloudy_day",
+   "title": "Cloudy day",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#002b40",
+    "#0f197f"
+   ],
+   "motion": "shuttle",
+   "overlay": "none",
+   "speed": 0.3,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:sunny_day",
+   "title": "Sunny day",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#ffe63b",
+    "#e07311",
+    "#51edff"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.79,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:rainy_day",
+   "title": "Rainy day",
+   "category": "Time",
+   "source": "ambit",
+   "palette": [
+    "#001ed1",
+    "#3500b9"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:forest",
+   "title": "Forest",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#70fb00",
+    "#134100"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.61,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:campfire",
+   "title": "Campfire",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#c12400",
+    "#ee0800",
+    "#7f0000"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:starry_sky",
+   "title": "Starry sky",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#01bd94",
+    "#23a2d9",
+    "#401fb6"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.91,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:aurora",
+   "title": "Aurora",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#5dd126",
+    "#01e190",
+    "#032deb",
+    "#3610b3"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:meteor",
+   "title": "Meteor",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#ffe03e",
+    "#ff9512"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 0.81,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:lakes",
+   "title": "Lakes",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#00caff",
+    "#00ff9a"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.72,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:bloomscape",
+   "title": "Bloomscape",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#ffb0dc",
+    "#b392ff",
+    "#ffff6d",
+    "#9dff67"
+   ],
+   "motion": "rolling",
+   "overlay": "marquee",
+   "speed": 0.79,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:desert",
+   "title": "Desert",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#be8931",
+    "#5e4c19"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:field",
+   "title": "Field",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#8fba4c",
+    "#01871b",
+    "#ffda91"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.75,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:glacier",
+   "title": "Glacier",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#0010d6",
+    "#00adde",
+    "#acf0f2"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.22,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:beach",
+   "title": "Beach",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#fffc8b",
+    "#2affd3",
+    "#0c92d9"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.71,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:firefly",
+   "title": "Firefly",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#fff000",
+    "#00d048",
+    "#cd9b06",
+    "#ffa8eb"
+   ],
+   "motion": "flow",
+   "overlay": "flicker",
+   "speed": 0.91,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:fall",
+   "title": "Fall",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#d8ffed",
+    "#65df94",
+    "#05ab6c"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:mountain_range",
+   "title": "Mountain range",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#b3ff4a",
+    "#0c8ee1",
+    "#da8d1b"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.09,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:grassland",
+   "title": "Grassland",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#00b739",
+    "#d4f441"
+   ],
+   "motion": "two_side",
+   "overlay": "none",
+   "speed": 0.88,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:fallen_leaves",
+   "title": "Fallen leaves",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#fff000",
+    "#ee7804"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.74,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:wave",
+   "title": "Wave",
+   "category": "Nature",
+   "source": "ambit",
+   "palette": [
+    "#0025b0",
+    "#9ff8ff",
+    "#2fc6ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.93,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:excited",
+   "title": "Excited",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ef1b1b",
+    "#ff4800"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.94,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:cool",
+   "title": "Cool",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ffe91a",
+    "#6df8d4"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.71,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:meditation",
+   "title": "Meditation",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ffe7ca",
+    "#ffc354"
+   ],
+   "motion": "gradient",
+   "overlay": "none",
+   "speed": 0.53,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:hopeful",
+   "title": "Hopeful",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#7bffff",
+    "#ff9480"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.9,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:happy",
+   "title": "Happy",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ff9149",
+    "#ffb000",
+    "#ffff18",
+    "#32ff7a"
+   ],
+   "motion": "random",
+   "overlay": "sparkle",
+   "speed": 0.88,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:surprise",
+   "title": "Surprise",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ffe843",
+    "#ffa80a",
+    "#ff94bd"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.87,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:miss_you",
+   "title": "Miss you",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#99ffb9",
+    "#6ff3ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.27,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:enchanted",
+   "title": "Enchanted",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ffc89d",
+    "#ff6a5a"
+   ],
+   "motion": "gradient",
+   "overlay": "none",
+   "speed": 0.86,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:romantic",
+   "title": "Romantic",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#ff52a1",
+    "#ffbde9"
+   ],
+   "motion": "shuttle",
+   "overlay": "none",
+   "speed": 0.57,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:warm",
+   "title": "Warm",
+   "category": "Emotion",
+   "source": "ambit",
+   "palette": [
+    "#f4a03a",
+    "#fc7864",
+    "#eb6443"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.59,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:esports",
+   "title": "Esports",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#f600ff",
+    "#441aa5",
+    "#00ff6c"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 0.89,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:chase",
+   "title": "Chase",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#c04b00",
+    "#ec1b00"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.96,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:bounce",
+   "title": "Bounce",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#00e6ff",
+    "#ff54be"
+   ],
+   "motion": "flash",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:phantom",
+   "title": "Phantom",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#eb9bf5",
+    "#802cf5"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.89,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:adrenaline",
+   "title": "Adrenaline",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ff9200",
+    "#f600ad"
+   ],
+   "motion": "shuttle",
+   "overlay": "none",
+   "speed": 0.9,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:win",
+   "title": "Win",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#f9d200",
+    "#00ff7d"
+   ],
+   "motion": "static",
+   "overlay": "marquee",
+   "speed": 0.97,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:fight",
+   "title": "Fight",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ff1010",
+    "#1d38f8"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.95,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:immersed",
+   "title": "Immersed",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ffef73",
+    "#ff404e"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:adventure",
+   "title": "Adventure",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ff0c00",
+    "#d73d00"
+   ],
+   "motion": "open_close",
+   "overlay": "sparkle",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:competition",
+   "title": "Competition",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#ffd000",
+    "#00d7ff"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.97,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:timetrip",
+   "title": "Timetrip",
+   "category": "Game",
+   "source": "ambit",
+   "palette": [
+    "#e759ff",
+    "#00b7f6"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 0.88,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:new_year",
+   "title": "New year",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#5a0a00"
+   ],
+   "motion": "flow",
+   "overlay": "northstar",
+   "speed": 0.95,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:valentines_day",
+   "title": "Valentines day",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#f8bde2",
+    "#e80032"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.85,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:birthday",
+   "title": "Birthday",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#90ff38",
+    "#7bf99a",
+    "#53ede8",
+    "#8475f3",
+    "#f8e0f0"
+   ],
+   "motion": "random",
+   "overlay": "sparkle",
+   "speed": 0.32,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:beer_party",
+   "title": "Beer party",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#47f683",
+    "#ff5332",
+    "#ff9b00"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.95,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:annual_anniversary",
+   "title": "Annual anniversary",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#f84c5f",
+    "#fb6d34",
+    "#fdc9c9"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:family_day",
+   "title": "Family day",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#7af640",
+    "#fff67d",
+    "#ff9d7b"
+   ],
+   "motion": "gradient",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:halloween",
+   "title": "Halloween",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#f87700",
+    "#e24502",
+    "#b41f00"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.72,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:carnival",
+   "title": "Carnival",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#70ffdb",
+    "#a075ff",
+    "#ff4191",
+    "#ffa406",
+    "#9fe423"
+   ],
+   "motion": "rolling",
+   "overlay": "sparkle",
+   "speed": 0.6,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:match_time",
+   "title": "Match time",
+   "category": "Festival",
+   "source": "ambit",
+   "palette": [
+    "#f80000",
+    "#5bff00"
+   ],
+   "motion": "open_close",
+   "overlay": "none",
+   "speed": 0.93,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:fun",
+   "title": "Fun",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#e01300",
+    "#ff8410",
+    "#ffdd00",
+    "#3ed40b",
+    "#02fff9",
+    "#016afc",
+    "#7836b2"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.65,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:party",
+   "title": "Party",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#c72135",
+    "#9c205f",
+    "#5e157a"
+   ],
+   "motion": "random",
+   "overlay": "sparkle",
+   "speed": 0.8,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:sing",
+   "title": "Sing",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#5f00ff",
+    "#fffa32",
+    "#ff9400"
+   ],
+   "motion": "rolling",
+   "overlay": "none",
+   "speed": 0.8,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:read",
+   "title": "Read",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#adfff5",
+    "#f4ffc8"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.6,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:beat",
+   "title": "Beat",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#b42b00",
+    "#f68aff",
+    "#63f4b3",
+    "#29f0ff"
+   ],
+   "motion": "shuttle",
+   "overlay": "none",
+   "speed": 0.67,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:rest",
+   "title": "Rest",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#0075cd",
+    "#00ffa7",
+    "#70dff1"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.73,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:trend",
+   "title": "Trend",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#ffe700",
+    "#b5357f",
+    "#00ba31"
+   ],
+   "motion": "shuttle",
+   "overlay": "none",
+   "speed": 0.81,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:study",
+   "title": "Study",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#c8a100",
+    "#c9d632",
+    "#00cbff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.3,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:sports",
+   "title": "Sports",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#9d6000",
+    "#5e0101",
+    "#0d8cd9"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:leisure",
+   "title": "Leisure",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#8141ff",
+    "#2debb0"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.8,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:painting",
+   "title": "Painting",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#fff33c",
+    "#ff00ae",
+    "#00a6d1",
+    "#360156"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.24,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:dance",
+   "title": "Dance",
+   "category": "Life",
+   "source": "ambit",
+   "palette": [
+    "#000c51",
+    "#0cc5ff",
+    "#8d0074"
+   ],
+   "motion": "open_close",
+   "overlay": "flicker",
+   "speed": 0.96,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:crawl",
+   "title": "Crawl",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#c3b544",
+    "#ce92c5",
+    "#3800ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.34,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:swing",
+   "title": "Swing",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#53ffca",
+    "#d264d1",
+    "#812f7b"
+   ],
+   "motion": "rebound",
+   "overlay": "none",
+   "speed": 0.93,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:jump",
+   "title": "Jump",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#121e6f",
+    "#3404f1",
+    "#550020"
+   ],
+   "motion": "random",
+   "overlay": "flicker",
+   "speed": 0.97,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:explode",
+   "title": "Explode",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#00c2ff",
+    "#8136ff",
+    "#00ce8e",
+    "#ffde00"
+   ],
+   "motion": "random",
+   "overlay": "sparkle",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:shooting",
+   "title": "Shooting",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#db0000",
+    "#fff000",
+    "#da7b00"
+   ],
+   "motion": "flash",
+   "overlay": "flicker",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:walk",
+   "title": "Walk",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#d96f00",
+    "#5c12b4"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.65,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:cycling",
+   "title": "Cycling",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#00d8ff",
+    "#f8c025",
+    "#e324ff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 1.0,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:memory",
+   "title": "Memory",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#bc6d00",
+    "#5a278b",
+    "#0001ba"
+   ],
+   "motion": "shuttle",
+   "overlay": "sparkle",
+   "speed": 0.76,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 3
+  },
+  {
+   "key": "ambit:flow",
+   "title": "Flow",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#6f2bff",
+    "#ec8cf8",
+    "#33fcff"
+   ],
+   "motion": "flow",
+   "overlay": "none",
+   "speed": 0.5,
+   "intensity": 0.65,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "ambit:parachute",
+   "title": "Parachute",
+   "category": "Action",
+   "source": "ambit",
+   "palette": [
+    "#ffdb4a",
+    "#0043ef",
+    "#1fd94c"
+   ],
+   "motion": "comet",
+   "overlay": "none",
+   "speed": 0.91,
+   "intensity": 0.5,
+   "brightness": 0.85,
+   "background": 0.0,
+   "tail": 0.3,
+   "count": 1
+  },
+  {
+   "key": "card:spring",
+   "title": "Spring",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#8ff930",
+    "#5dbb24"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:summer",
+   "title": "Summer",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#c2ef05",
+    "#ff9205"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:autumn",
+   "title": "Autumn",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#f6ad13",
+    "#f35805"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:winter",
+   "title": "Winter",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#64ffff",
+    "#0089ff"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:evenfall",
+   "title": "Evenfall",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#c07923",
+    "#d84e11"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:night",
+   "title": "Night",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#000b91",
+    "#340093"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:forest",
+   "title": "Forest",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#70fb00",
+    "#128e05"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:campfire",
+   "title": "Campfire",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#c12400",
+    "#ee0800",
+    "#7f0000"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:starry_sky",
+   "title": "Starry sky",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#01bd94",
+    "#23a2d9",
+    "#401fb6"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:aurora",
+   "title": "Aurora",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#5dd126",
+    "#01e190",
+    "#032deb",
+    "#3610b3"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:fallen_leaves",
+   "title": "Fallen leaves",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#fff000",
+    "#ee7804"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:firefly",
+   "title": "Firefly",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#fff000",
+    "#00d048",
+    "#cd9b06",
+    "#ffa8eb"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:excited",
+   "title": "Excited",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ef1b1b",
+    "#ff4800"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:cool",
+   "title": "Cool",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ffe91a",
+    "#6df8d4"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:meditation",
+   "title": "Meditation",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ffe7ca",
+    "#ffc354"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:hopeful",
+   "title": "Hopeful",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#7bffff",
+    "#ff9480"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:happy",
+   "title": "Happy",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ff9149",
+    "#ffb000",
+    "#ffff18",
+    "#32ff7a"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:surprise",
+   "title": "Surprise",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ffe843",
+    "#ffa80a",
+    "#ff94bd"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:esports",
+   "title": "Esports",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#f600ff",
+    "#441aa5",
+    "#00ff6c"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:chase",
+   "title": "Chase",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#c04b00",
+    "#ec1b00"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:bounce",
+   "title": "Bounce",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#00e6ff",
+    "#ff54be"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:phantom",
+   "title": "Phantom",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#eb9bf5",
+    "#802cf5"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:adrenaline",
+   "title": "Adrenaline",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ff9200",
+    "#f600ad"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:win",
+   "title": "Win",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#f9d200",
+    "#00ff7d"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:new_year",
+   "title": "New year",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#ff0000",
+    "#5a0a00"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:valentines_day",
+   "title": "Valentines day",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#f8bde2",
+    "#e80032"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:birthday",
+   "title": "Birthday",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#90ff37",
+    "#7bfacc",
+    "#4fdaed",
+    "#9575f3",
+    "#f8e0f4"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:beer_party",
+   "title": "Beer party",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#47f683",
+    "#ff5332",
+    "#ff9b00"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:annual_anniversary",
+   "title": "Annual anniversary",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#f84c5f",
+    "#fb6d34",
+    "#fdc9c9"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:family_day",
+   "title": "Family day",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#7af640",
+    "#fff67d",
+    "#ff9d7b"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:fun",
+   "title": "Fun",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#e01300",
+    "#ff8410",
+    "#ffdd00",
+    "#3ed40b",
+    "#02fff9",
+    "#016afc",
+    "#7836b2"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:party",
+   "title": "Party",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#c72135",
+    "#9c205f",
+    "#5e157a"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:painting",
+   "title": "Painting",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#fff33c",
+    "#ff00ae",
+    "#00a6d1",
+    "#360156"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:dance",
+   "title": "Dance",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#000c51",
+    "#0cc5ff",
+    "#8d0074"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:sports",
+   "title": "Sports",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#9d6000",
+    "#5e0101",
+    "#0d8cd9"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:leisure",
+   "title": "Leisure",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#8141ff",
+    "#2debb0"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:swing",
+   "title": "Swing",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#53ffca",
+    "#d264d1",
+    "#812f7b"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:jump",
+   "title": "Jump",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#121e6f",
+    "#3404f1",
+    "#550020"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:explode",
+   "title": "Explode",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#00c2ff",
+    "#8136ff",
+    "#00ce8e",
+    "#ffde00"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:shooting",
+   "title": "Shooting",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#db0000",
+    "#fff000",
+    "#da7b00"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:cycling",
+   "title": "Cycling",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#00d8ff",
+    "#f8c025",
+    "#e324ff"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  },
+  {
+   "key": "card:memory",
+   "title": "Memory",
+   "category": "Colour cards",
+   "source": "ambit",
+   "palette": [
+    "#bc6d00",
+    "#5a278b",
+    "#0001ba"
+   ],
+   "motion": "static",
+   "brightness": 0.85
+  }
+ ],
+ "music": [
+  {
+   "key": "music:pop",
+   "title": "Pop",
+   "style": "vu",
+   "palette": [
+    "#ffdc32",
+    "#f79132",
+    "#ed2f85",
+    "#ff5f96",
+    "#ed2f85",
+    "#f79132",
+    "#ffdc32"
+   ],
+   "breathe": false
+  },
+  {
+   "key": "music:rock",
+   "title": "Rock",
+   "style": "pulse",
+   "palette": [
+    "#330303",
+    "#ff3c00",
+    "#320000",
+    "#960000",
+    "#140050",
+    "#143cff",
+    "#000032",
+    "#000096",
+    "#140050"
+   ],
+   "breathe": false
+  },
+  {
+   "key": "music:folk",
+   "title": "Folk",
+   "style": "spectrum",
+   "palette": [
+    "#ffc533",
+    "#013200",
+    "#168f14",
+    "#00ffb4",
+    "#33c8ff",
+    "#33c8ff"
+   ],
+   "breathe": true
+  },
+  {
+   "key": "music:electronic",
+   "title": "Electronic",
+   "style": "random",
+   "palette": [
+    "#ff2c7a",
+    "#5500ff",
+    "#001aff",
+    "#00ffc8"
+   ],
+   "breathe": false
+  },
+  {
+   "key": "music:jazz",
+   "title": "Jazz",
+   "style": "vu",
+   "palette": [
+    "#031433",
+    "#1cb7b4",
+    "#0032be",
+    "#000ac8"
+   ],
+   "breathe": false
+  },
+  {
+   "key": "music:absolute music",
+   "title": "Absolute Music",
+   "style": "spectrum",
+   "palette": [
+    "#f47d32",
+    "#f36832",
+    "#f54e32",
+    "#f56264",
+    "#c42878",
+    "#7321a6",
+    "#3629cc"
+   ],
+   "breathe": false
+  }
+ ]
+}

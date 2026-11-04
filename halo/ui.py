@@ -12,9 +12,11 @@ from PySide6.QtGui import QColor, QCursor, QGuiApplication, QIcon, QPainter, QPi
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMenu, QSystemTrayIcon, QVBoxLayout, QWidget)
 
+from . import scenes as scenelib
 from .config import APP_DIR
 from .hotkey import HotkeyThread
 from .server import ApiServer
+from .studio import Studio
 
 log = logging.getLogger("halo.ui")
 
@@ -35,6 +37,8 @@ QListWidget::item:selected { background: rgba(255, 255, 255, 28); color: #ffffff
 
 class Bridge(QObject):
     show_bar = Signal()
+    open_studio = Signal()
+    snapshot = Signal(str, str)
     quit_req = Signal()
     ai_done = Signal(bool, str)
 
@@ -69,7 +73,7 @@ def make_icon(rgb, power=True):
 def _autostart_cmd():
     pyw = pathlib.Path(sys.executable).with_name("pythonw.exe")
     script = pathlib.Path(__file__).resolve().parents[1] / "run.pyw"
-    return f'"{pyw}" "{script}"'
+    return f'"{pyw}" "{script}" --tray'
 
 
 def is_autostart():
@@ -139,7 +143,7 @@ class CommandBar(QWidget):
 
     def _state_line(self):
         s = self.ctrl.engine.snapshot()
-        what = s["scene"] or s["mode"] or "-"
+        what = s.get("scene_title") or "-"
         dev = {"connected": f"strip on {s['port']}", "busy": "strip busy (Ambit open?)"}.get(s["device"], "strip not found")
         ai = "AI on" if self.ctrl.ai_enabled else "AI off"
         return f"{'On' if s['power'] else 'Off'} · {str(what).title()} · {round(s['brightness'] * 100)}% · {dev} · {ai}" \
@@ -255,9 +259,10 @@ class CommandBar(QWidget):
 
 # ---------------------------------------------------------------- tray
 class Tray(QObject):
-    def __init__(self, engine, ctrl, bar, hotkey_label, quit_cb):
+    def __init__(self, engine, ctrl, bar, studio, hotkey_label, quit_cb):
         super().__init__()
         self.engine, self.ctrl, self.bar, self.hotkey_label, self.quit_cb = engine, ctrl, bar, hotkey_label, quit_cb
+        self.studio = studio
         self.tray = QSystemTrayIcon(make_icon((120, 110, 255)))
         self.menu = QMenu()
         self.menu.aboutToShow.connect(self._rebuild)
@@ -272,7 +277,7 @@ class Tray(QObject):
 
     def _activated(self, reason):
         if reason == QSystemTrayIcon.Trigger:
-            self.bar.show_bar()
+            self.studio.show_window()
 
     def _add(self, menu, text, fn, checked=None):
         a = menu.addAction(text)
@@ -285,6 +290,7 @@ class Tray(QObject):
     def _rebuild(self):
         m, s, ap = self.menu, self.engine.snapshot(), self.ctrl.apply
         m.clear()
+        self._add(m, "Open Halo", self.studio.show_window)
         self._add(m, f"Search / command…\t{self.hotkey_label}", self.bar.show_bar)
         m.addSeparator()
         self._add(m, "Lights on", lambda: ap([{"power": not s["power"]}]), s["power"])
@@ -293,12 +299,23 @@ class Tray(QObject):
         self._add(m, "Gaming", lambda: ap([{"scene": "gaming"}]), s["scene"] == "gaming")
         self._add(m, "Music sync", lambda: ap([{"scene": "music"}]), s["mode"] == "music")
         scenes = m.addMenu("Scenes")
-        for name in sorted(self.engine.scenes):
-            sc = self.engine.scenes[name]
-            if sc.get("type", "dynamic") == "dynamic":
-                self._add(scenes, name.title(), lambda n=name: ap([{"scene": n}]), s["scene"] == name)
+        by_cat = {}
+        for key, sc in self.engine.scenes.items():
+            if sc.get("source") != "custom" and sc.get("type", "dynamic") != "screen":
+                by_cat.setdefault(sc.get("category", "Other"), []).append((sc.get("title", key), key))
+        for cat in scenelib.categories(self.engine.scenes):
+            if cat in by_cat:
+                sub = scenes.addMenu(cat)
+                for title, key in sorted(by_cat[cat]):
+                    self._add(sub, title, lambda k=key: ap([{"scene": k}]), s["scene"] == key)
         scenes.addSeparator()
         self._add(scenes, "Surprise me", lambda: ap([{"random": True}]))
+        custom = m.addMenu("Custom")
+        mine = sorted((sc.get("title", k), k) for k, sc in self.engine.scenes.items() if sc.get("source") == "custom")
+        for title, key in mine:
+            self._add(custom, title, lambda k=key: ap([{"scene": k}]), s["scene"] == key)
+        if not mine:
+            custom.addAction("(none yet - create one in Halo)").setEnabled(False)
         br = m.addMenu("Brightness")
         for v in (10, 25, 50, 75, 100):
             self._add(br, f"{v}%", lambda v=v: ap([{"brightness": v / 100}]), round(s["brightness"] * 100) == v)
@@ -321,12 +338,12 @@ class Tray(QObject):
             self.bar.set_dot(rgb)
             self._last_rgb = key
         dev = {"connected": s["port"], "busy": "strip busy"}.get(s["device"], "no strip")
-        what = (s["scene"] or s["mode"] or "-").title()
+        what = s.get("scene_title") or "-"
         self.tray.setToolTip(f"Halo · {what} · {round(s['brightness'] * 100)}% · {dev}")
 
 
 # ---------------------------------------------------------------- entry
-def run_ui(engine, ctrl, cfg):
+def run_ui(engine, ctrl, cfg, show_window=True):
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("Halo")
@@ -335,10 +352,14 @@ def run_ui(engine, ctrl, cfg):
     label = "+".join(p.capitalize() for p in combo.split("+"))
     bar = CommandBar(ctrl, bridge, label)
     bridge.show_bar.connect(bar.show_bar)
+    studio = Studio(engine, ctrl, make_icon((140, 120, 255)), is_autostart, set_autostart)
+    bridge.open_studio.connect(studio.show_window)
+    bridge.snapshot.connect(studio.snapshot)
 
     hk = HotkeyThread(combo, bridge.show_bar.emit)
     hk.start()
-    api = ApiServer(ctrl, cfg["api_port"], on_show=bridge.show_bar.emit, on_quit=bridge.quit_req.emit)
+    api = ApiServer(ctrl, cfg["api_port"], on_show=bridge.show_bar.emit, on_quit=bridge.quit_req.emit,
+                    on_open=bridge.open_studio.emit, on_snapshot=bridge.snapshot.emit)
     api.start()
 
     def quit_app():
@@ -349,12 +370,14 @@ def run_ui(engine, ctrl, cfg):
 
     bridge.quit_req.connect(quit_app)
 
-    tray = Tray(engine, ctrl, bar, label, quit_app)
+    tray = Tray(engine, ctrl, bar, studio, label, quit_app)
     if not hk.wait_ready():
-        tray.tray.showMessage("Halo", f"Hotkey {label} is used by another app. Change 'hotkey' in config.json.",
+        tray.tray.showMessage("Halo", f"Hotkey {label} is used by another app. Change it in Settings.",
                               QSystemTrayIcon.Warning, 6000)
-    else:
-        tray.tray.showMessage("Halo is running", f"Press {label} to search or command your lights.",
+    elif not show_window:
+        tray.tray.showMessage("Halo is running", f"Press {label} to search, or click the tray icon to open Halo.",
                               QSystemTrayIcon.Information, 3500)
-    app._halo_keep = (tray, bar, bridge, hk, api)       # keep references alive
+    if show_window:
+        studio.show_window()
+    app._halo_keep = (tray, bar, bridge, hk, api, studio)       # keep references alive
     return app.exec()

@@ -15,10 +15,13 @@ from .colorutil import warmth_gains
 from .device import LedDevice
 from .effects import MOTIONS, SceneMode, normalize_scene
 from .layout import Layout
-from .music import AudioAnalyzer, MusicMode
+from .music import MUSIC_STYLES, AudioAnalyzer, MusicMode
 from .screen import ScreenMode
 
 log = logging.getLogger("halo.engine")
+
+SCENE_TWEAKS = ("speed", "tail", "intensity", "background", "count", "direction", "overlay", "palette",
+                "accent", "rotate")
 
 # (slow tau, fast tau) in seconds: small changes glide, big changes (scene cuts) snap.
 SMOOTHING = {"soft": (0.35, 0.09), "normal": (0.16, 0.05), "instant": (0.06, 0.02)}
@@ -66,9 +69,11 @@ class Engine:
     # ------------------------------------------------------------------ lifecycle
     def start(self):
         st = self.state
+        self.analyzer.range_db = 54.0 - 24.0 * float(self.cfg["music"]["sensitivity"])
         try:
-            if st.get("mode") == "scene" and st.get("scene") in self.scenes:
-                self.activate_scene(st["scene"], save=False)
+            key = scenelib.find(self.scenes, st["scene"]) if st.get("scene") else None
+            if key and st.get("mode") in ("scene", "custom", "music", "screen"):
+                self.activate_scene(key, save=False)
             elif st.get("mode") == "music":
                 self.activate_music(st.get("music_style", "spectrum"), save=False)
             elif st.get("mode") == "custom" and isinstance(st.get("scene_def"), dict):
@@ -112,26 +117,47 @@ class Engine:
     def activate_screen(self, scene_name=None, save=True):
         self._switch(self.screen, "screen", scene_name, save=save)
 
-    def activate_music(self, style="spectrum", scene_name=None, save=True):
-        style = style if style in ("spectrum", "pulse") else "spectrum"
+    def activate_music(self, style="spectrum", palette=None, breathe=False, scene_name=None, save=True):
+        style = style if style in MUSIC_STYLES else "spectrum"
         self.state["music_style"] = style
-        self._switch(MusicMode(self.layout, self.analyzer, style), "music", scene_name or f"music:{style}", save=save)
+        self._switch(MusicMode(self.layout, self.analyzer, style, palette, breathe), "music", scene_name or "music", save=save)
 
-    def activate_scene(self, name, save=True):
-        sc = self.scenes[name]
+    def activate_scene(self, key, save=True):
+        sc = self.scenes[key]
         kind = sc.get("type", "dynamic")
         if kind == "screen":
             for k, v in (sc.get("look") or {}).items():
                 self.look[k] = v
-            self.activate_screen(scene_name=name if name != "screen" else None, save=save)
+            self.activate_screen(scene_name=key if key != "screen" else None, save=save)
         elif kind == "music":
-            self.activate_music(sc.get("style", "spectrum"), scene_name=name, save=save)
+            self.activate_music(sc.get("style", "spectrum"), sc.get("palette"), sc.get("breathe", False),
+                                scene_name=key, save=save)
         else:
-            self._switch(SceneMode(sc, self.layout), "scene", name, save=save)
+            self._switch(SceneMode(sc, self.layout), "scene", key, save=save)
 
     def activate_scene_def(self, sd, save=True):
         sd = normalize_scene(sd)
-        self._switch(SceneMode(sd, self.layout), "custom", sd["name"], scene_def=sd, save=save)
+        self._switch(SceneMode(sd, self.layout), "custom", None, scene_def=sd, save=save)
+
+    def reload_scenes(self):
+        with self._lock:
+            self.scenes = scenelib.load_all()
+
+    def title_of(self, key):
+        sc = self.scenes.get(key) if key else None
+        return sc.get("title", key) if sc else (key or "")
+
+    def set_capture_monitor(self, monitor):
+        self.cfg["capture"]["monitor"] = monitor or "primary"
+        with self._lock:
+            cap = self.screen.capture
+            if cap is not None:
+                running = cap.running
+                cap.stop()
+                cap.monitor = self.cfg["capture"]["monitor"]
+                if running:
+                    cap.start()
+        self.cfg.save_soon()
 
     def current_scene_dict(self):
         if isinstance(self.mode, SceneMode):
@@ -167,28 +193,40 @@ class Engine:
                     labels.append(f"Surprise ({sd['motion']})")
                     visual = True
                 if "scene" in a:
-                    name = str(a["scene"]).lower()
-                    if name in self.scenes:
-                        self.activate_scene(name)
-                        labels.append(name.title())
+                    key = scenelib.find(self.scenes, a["scene"])
+                    if key:
+                        self.activate_scene(key)
+                        labels.append(self.title_of(key))
                         visual = True
                 if isinstance(a.get("scene_def"), dict):
                     sd = normalize_scene(a["scene_def"])
                     if a.get("save"):
-                        sd["name"] = scenelib.save_user(sd["name"], sd)
+                        key = scenelib.save_custom(sd, key=a.get("key"))
                         self.scenes = scenelib.load_all()
-                    self.activate_scene_def(sd)
-                    labels.append(sd["name"].title())
+                        self.activate_scene(key, save=not a.get("preview"))
+                        labels.append(f"Saved “{sd['title']}” to Custom")
+                    else:
+                        self.activate_scene_def(sd, save=not a.get("preview"))
+                        labels.append(sd["title"])
                     visual = True
+                if a.get("delete_scene"):
+                    if scenelib.delete_custom(str(a["delete_scene"])):
+                        self.scenes = scenelib.load_all()
+                        labels.append("Deleted")
                 if "mode" in a:
                     if a["mode"] == "screen":
                         self.activate_screen()
                         labels.append("Screen sync")
                         visual = True
                     elif a["mode"] == "music":
-                        self.activate_music(a.get("style", self.state.get("music_style", "spectrum")))
+                        self.activate_music(a.get("style", self.state.get("music_style", "spectrum")), a.get("palette"))
                         labels.append("Music")
                         visual = True
+                if "music_sensitivity" in a:
+                    s = _clamp(a["music_sensitivity"], 0, 1)
+                    self.cfg["music"]["sensitivity"] = s
+                    self.analyzer.range_db = 54.0 - 24.0 * s
+                    labels.append(f"Music sensitivity {round(s * 100)}%")
                 if "motion" in a and a["motion"] in MOTIONS:
                     sd = self.current_scene_dict()
                     if sd:
@@ -209,18 +247,27 @@ class Engine:
                 if a.get("smoothing") in SMOOTHING:
                     self.look["smoothing"] = a["smoothing"]
                     labels.append(f"{a['smoothing'].title()} response")
-                if "speed" in a or "speed_delta" in a:
+                tweak = {k: a[k] for k in SCENE_TWEAKS if k in a}
+                for k in ("speed", "tail", "intensity"):
+                    if f"{k}_delta" in a:
+                        tweak[k + "_delta"] = float(a[f"{k}_delta"])
+                if tweak:
                     sd = self.current_scene_dict()
                     if sd:
-                        sp = a.get("speed", sd["speed"] + float(a.get("speed_delta", 0)))
-                        sd["speed"] = _clamp(sp, 0, 1)
+                        for k, v in tweak.items():
+                            if k.endswith("_delta"):
+                                base = k[:-6]
+                                sd[base] = _clamp(sd.get(base, 0.4) + v, 0, 1)
+                            else:
+                                sd[k] = v
                         self.activate_scene_def(sd)
-                        labels.append(f"Speed {round(sd['speed'] * 100)}%")
+                        labels.append("Tweaked " + ", ".join(k.replace("_delta", "") for k in tweak))
                 if visual and not self.state["power"]:
                     self.set_power(True)
         self.cfg.save_soon()
         label = " · ".join(labels) if labels else "No change"
-        log.info("apply %s -> %s", actions, label)
+        if not any(isinstance(a, dict) and a.get("preview") for a in actions or []):
+            log.info("apply %s -> %s", actions, label)
         return label
 
     # ------------------------------------------------------------------ status
@@ -231,6 +278,8 @@ class Engine:
             "power": self.state["power"],
             "mode": self.mode_name,
             "scene": self.scene_name,
+            "scene_title": self.title_of(self.scene_name) if self.scene_name else
+            ((self.scene_def or {}).get("title") or {"screen": "Screen sync", "music": "Music"}.get(self.mode_name, "")),
             "brightness": self.look["brightness"],
             "smoothing": self.look["smoothing"],
             "saturation": self.look["saturation"],

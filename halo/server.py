@@ -5,6 +5,7 @@ GET  /state           -> engine snapshot
 POST /command {text}  -> parse (+AI fallback) and apply
 POST /actions {actions: [...]}
 POST /show            -> open the command bar
+POST /open            -> open the Halo Studio window
 POST /quit            -> quit Halo (lights off)
 """
 import json
@@ -16,16 +17,19 @@ log = logging.getLogger("halo.server")
 
 
 class ApiServer(threading.Thread):
-    def __init__(self, controller, port, on_show=None, on_quit=None):
+    def __init__(self, controller, port, on_show=None, on_quit=None, on_open=None, on_snapshot=None):
         super().__init__(name="halo-api", daemon=True)
         self.controller = controller
         self.port = port
         self.on_show = on_show
         self.on_quit = on_quit
+        self.on_open = on_open
+        self.on_snapshot = on_snapshot
         self.httpd = None
 
     def run(self):
-        ctrl, on_show, on_quit = self.controller, self.on_show, self.on_quit
+        ctrl, on_show, on_quit, on_open = self.controller, self.on_show, self.on_quit, self.on_open
+        on_snapshot = self.on_snapshot
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -66,6 +70,14 @@ class ApiServer(threading.Thread):
                 elif self.path == "/show":
                     if on_show:
                         on_show()
+                    self._send(200, {"ok": True})
+                elif self.path == "/open":
+                    if on_open:
+                        on_open()
+                    self._send(200, {"ok": True})
+                elif self.path == "/snapshot":
+                    if on_snapshot and b.get("path"):
+                        on_snapshot(str(b.get("page", "")), str(b["path"]))
                     self._send(200, {"ok": True})
                 elif self.path == "/quit":
                     self._send(200, {"ok": True})

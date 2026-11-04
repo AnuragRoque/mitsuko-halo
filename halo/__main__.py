@@ -47,7 +47,9 @@ def _close_ambit():
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+    argv = sys.argv[1:] if argv is None else list(argv)
+    tray_only = "--tray" in argv
+    argv = [a for a in argv if a != "--tray"]
     cfg = Config()
     port = cfg["api_port"]
     if _running(port):
@@ -59,8 +61,8 @@ def main(argv=None):
         if argv:
             res = _call(port, "/command", {"text": " ".join(argv)}, timeout=120)
             print(("OK: " if res.get("ok") else "") + res.get("label", ""))
-        else:
-            _call(port, "/show", {})
+        elif not tray_only:
+            _call(port, "/open", {})
         return 0
     if argv:
         print("Halo is not running. Start it first: python -m halo")
@@ -80,7 +82,7 @@ def main(argv=None):
     engine.start()
     ctrl = Controller(engine, cfg)
     try:
-        return run_ui(engine, ctrl, cfg)
+        return run_ui(engine, ctrl, cfg, show_window=not tray_only)
     finally:
         engine.stop()
         cfg.save()

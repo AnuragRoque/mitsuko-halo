@@ -24,6 +24,7 @@ DEFAULTS = {
         "white_balance": [1.0, 1.0, 1.0],
     },
     "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
+    "music": {"sensitivity": 0.5},
     "hotkey": "ctrl+alt+l",
     "ai": {
         "provider": "claude_code",      # claude_code | openai | ollama | none
