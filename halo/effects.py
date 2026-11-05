@@ -213,7 +213,16 @@ class SceneMode:
         return out
 
     # ------------------------------------------------------------------ main
+    @property
+    def static(self):
+        sc = self.scene
+        return sc["overlay"] == "none" and (sc["motion"] == "static" or (sc["motion"] == "paint" and abs(sc["rotate"]) < 1e-3))
+
     def render(self, t, dt):
+        if self.static:                                     # identical every frame: compute once
+            if getattr(self, "_static_cache", None) is None:
+                self._static_cache = (np.clip(self._fn(t, dt), 0, None) * self.scene["brightness"]).astype(np.float32)
+            return self._static_cache
         col = self._fn(t, dt)
         ov = self.scene["overlay"]
         if ov != "none":

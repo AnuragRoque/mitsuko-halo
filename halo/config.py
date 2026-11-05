@@ -31,6 +31,8 @@ DEFAULTS = {
     },
     "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
     "music": {"sensitivity": 0.5},
+    # Low-power static light: no capture, no audio, render loop idles.
+    "performance": {"enabled": False, "scene": "warm"},
     "hotkey": "ctrl+alt+l",
     "ai": {
         "provider": "claude_code",      # claude_code | openai | ollama | none

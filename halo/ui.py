@@ -299,6 +299,7 @@ class Tray(QObject):
         self._add(m, "Gaming", lambda: ap([{"scene": "gaming"}]), s["scene"] == "gaming")
         self._add(m, "Music sync", lambda: ap([{"scene": "music"}]), s["mode"] == "music")
         self._add(m, "Music video", lambda: ap([{"scene": "music video"}]), s["scene"] == "music video")
+        self._add(m, "Performance mode", lambda: ap([{"performance": not s["performance"]}]), s["performance"])
         scenes = m.addMenu("Scenes")
         by_cat = {}
         for key, sc in self.engine.scenes.items():

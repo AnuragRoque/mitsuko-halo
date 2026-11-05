@@ -121,12 +121,20 @@ def parse(text, scenes):
         acts.append({"background": 0.2})
 
     # power
-    if not acts and _has(t, "off", "turn off", "switch off", "lights off", "band karo", "band kar", "band kardo", "shut"):
+    perf_words = ("performance mode", "performance", "low power", "power saving", "eco mode")
+    if not acts and not _has(t, *perf_words) and \
+            _has(t, "off", "turn off", "switch off", "lights off", "band karo", "band kar", "band kardo", "shut"):
         return [{"power": False}], "Off"
     if t.strip() in ("on", "turn on", "lights on", "switch on", "chalu", "start"):
         return [{"power": True}], "On"
     if _has(t, "toggle"):
         return [{"toggle_power": True}], "Toggle"
+    if _has(t, *perf_words, "focus mode"):
+        if _has(t, "exit", "stop", "disable", "leave", "end", "off"):
+            return [{"performance": False}], "Performance mode off"
+        pk = match_scene(t, {k: v for k, v in scenes.items() if k in ("warm", "natural white", "cool white", "study",
+                                                                        "work", "coding", "relax", "night")})
+        return [{"performance": True, **({"performance_scene": pk} if pk else {})}], "Performance mode"
     if _has(t, "action movie", "action mode", "action feel"):
         return [{"movie_style": "action"}, {"scene": "action movie"}], "Action movie"
     if _has(t, "ambient movie", "calm movie", "ambient feel"):
