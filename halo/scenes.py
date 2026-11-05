@@ -21,11 +21,19 @@ CUSTOM_DIR = APP_DIR / "custom"
 # type: dynamic (palette+motion) | screen (sync to monitor) | music (audio reactive)
 BUILTIN = {
     # -- Sync
-    "screen": {"type": "screen", "cat": "Sync", "tags": ["sync", "ambilight", "screen sync", "match screen", "monitor"]},
-    "movie": {"type": "screen", "cat": "Sync", "look": {"smoothing": "soft", "saturation": 1.1},
+    "screen": {"type": "screen", "cat": "Sync", "look": {"screen_style": "ambient", "music_react": False},
+               "tags": ["sync", "ambilight", "screen sync", "match screen", "monitor"]},
+    "movie": {"type": "screen", "cat": "Sync", "movie": True, "look": {"smoothing": "soft", "saturation": 1.1, "music_react": False},
               "tags": ["film", "cinema", "netflix", "youtube", "video", "watch", "series"]},
-    "gaming": {"type": "screen", "cat": "Sync", "look": {"smoothing": "instant", "saturation": 1.3},
+    "action movie": {"type": "screen", "cat": "Sync", "look": {"smoothing": "normal", "saturation": 1.2,
+                                                               "screen_style": "action", "music_react": False},
+                     "tags": ["action", "explosions", "blast", "war", "marvel", "thriller", "action film"]},
+    "gaming": {"type": "screen", "cat": "Sync", "look": {"smoothing": "instant", "saturation": 1.3,
+                                                         "screen_style": "action", "music_react": False},
                "tags": ["game", "play", "valorant", "cod", "fps", "gamer"]},
+    "music video": {"type": "screen", "cat": "Sync", "look": {"smoothing": "normal", "saturation": 1.25,
+                                                              "screen_style": "action", "music_react": True},
+                    "tags": ["mv", "concert", "song video", "youtube music", "music videos", "screen music"]},
     "music": {"type": "music", "cat": "Music", "style": "spectrum", "tags": ["song", "spotify", "beat", "audio", "music sync", "songs"]},
     "music pulse": {"type": "music", "cat": "Music", "style": "pulse", "tags": ["bass", "club", "edm"]},
     "music vu": {"type": "music", "cat": "Music", "style": "vu", "palette": ["#00ff6a", "#b6ff00", "#ffd000", "#ff2a00"],

@@ -52,8 +52,8 @@ class Engine:
         self.cur = np.zeros((n, 3), np.float32)
         self.out = np.zeros((n, 3), np.uint8)
         self.scenes = scenelib.load_all()
-        self.screen = ScreenMode(self.layout, cfg)
         self.analyzer = AudioAnalyzer()
+        self.screen = ScreenMode(self.layout, cfg, self.analyzer)
         self.mode = None
         self.mode_name = None
         self.scene_name = None
@@ -138,6 +138,8 @@ class Engine:
         if kind == "screen":
             for k, v in (sc.get("look") or {}).items():
                 self.look[k] = v
+            if sc.get("movie"):
+                self.look["screen_style"] = self.cfg["capture"].get("movie_style", "ambient")
             self.activate_screen(scene_name=key if key != "screen" else None, save=save)
         elif kind == "music":
             self.activate_music(sc.get("style", "spectrum"), sc.get("palette"), sc.get("breathe", False),
@@ -220,6 +222,18 @@ class Engine:
                 if not isinstance(a, dict):
                     continue
                 visual = False
+                if a.get("movie_style") in ("ambient", "action"):
+                    self.cfg["capture"]["movie_style"] = a["movie_style"]
+                    if self.scene_name == "movie":
+                        self.look["screen_style"] = a["movie_style"]
+                    labels.append(f"Movie feel: {a['movie_style']}")
+                if a.get("screen_style") in ("ambient", "action"):
+                    self.look["screen_style"] = a["screen_style"]
+                    labels.append(f"Screen feel: {a['screen_style']}")
+                if "flash" in a:
+                    self.look["flash"] = _clamp(a["flash"], 0, 1)
+                if "music_react" in a:
+                    self.look["music_react"] = bool(a["music_react"])
                 if a.get("toggle_power"):
                     self.set_power(not self.state["power"])
                     labels.append("On" if self.state["power"] else "Off")
@@ -330,6 +344,9 @@ class Engine:
                         "running": cap.running} if cap else None,
             "layout": [list(s) for s in self.layout.segments],
             "music_alive": self.analyzer.alive,
+            "screen_style": self.look.get("screen_style", "ambient"),
+            "movie_style": self.cfg["capture"].get("movie_style", "ambient"),
+            "music_react": bool(self.look.get("music_react")),
             "avg_rgb": [int(v) for v in avg],
             "scenes": sorted(self.scenes),
         }
@@ -407,6 +424,9 @@ class Engine:
             if d.mean() > 0.18:
                 k[:] = 1.0                                          # scene cut: snap everything
             tau = slow + (fast - slow) * k
+            if self.look.get("screen_style") == "action":           # brightening is instant, fading stays smooth
+                up = target.max(axis=1) > cur.max(axis=1) + 0.002
+                tau = np.where(up, 0.012, tau)
         else:
             tau = np.full(len(cur), 0.03, np.float32)
         a = (1.0 - np.exp(-dt / tau)).astype(np.float32)

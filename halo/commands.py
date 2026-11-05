@@ -127,6 +127,10 @@ def parse(text, scenes):
         return [{"power": True}], "On"
     if _has(t, "toggle"):
         return [{"toggle_power": True}], "Toggle"
+    if _has(t, "action movie", "action mode", "action feel"):
+        return [{"movie_style": "action"}, {"scene": "action movie"}], "Action movie"
+    if _has(t, "ambient movie", "calm movie", "ambient feel"):
+        return [{"movie_style": "ambient"}, {"scene": "movie"}], "Movie (ambient)"
 
     if _has(t, "surprise", "random", "shuffle", "anything", "kuch bhi", "kuchh bhi"):
         acts.append({"random": True})

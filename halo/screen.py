@@ -4,7 +4,7 @@ import time
 import numpy as np
 
 from .capture import Capture
-from .colorutil import SRGB_TO_LIN, saturate
+from .colorutil import LUMA, SRGB_TO_LIN, saturate
 
 ASPECTS = {"16:9": 16 / 9, "21:9": 64 / 27, "4:3": 4 / 3}
 
@@ -12,15 +12,22 @@ ASPECTS = {"16:9": 16 / 9, "21:9": 64 / 27, "4:3": 4 / 3}
 class ScreenMode:
     smooth = True          # use the engine's adaptive smoothing
 
-    def __init__(self, layout, cfg):
+    def __init__(self, layout, cfg, analyzer=None):
         self.layout = layout
         self.cfg = cfg
+        self.analyzer = analyzer
         self.capture = None
         self.target = None
         self._cache = {}
         self._rect = None
         self._cand = None
         self._cand_since = 0.0
+        # action flashes (whole-frame brightness spikes)
+        self.flash = 0.0
+        self.flash_color = np.ones(3, np.float32)
+        self._lum_avg = None
+        self._last_frame_t = time.monotonic()
+        self._music_on = False
 
     # -- mode interface
     def activate(self):
@@ -33,9 +40,34 @@ class ScreenMode:
     def deactivate(self):
         if self.capture:
             self.capture.stop()
+        if self._music_on and self.analyzer:
+            self.analyzer.stop()
+            self._music_on = False
+        self.flash = 0.0
 
     def render(self, t, dt):
-        return self.target
+        tgt = self.target
+        if tgt is None:
+            return None
+        music = bool(self.cfg["look"].get("music_react")) and self.analyzer is not None
+        if music != self._music_on:                         # start/stop listening as the setting changes
+            (self.analyzer.start if music else self.analyzer.stop)()
+            self._music_on = music
+        if self.flash < 0.01 and not music:
+            return tgt                                      # same object -> engine can idle
+        out = tgt
+        if music:
+            an = self.analyzer
+            lvl = min(1.0, an.level * 1.6)
+            beat = an.beat
+            an.beat = max(0.0, beat - dt * 5.0)
+            peak = np.maximum(out.max(axis=1, keepdims=True), 1e-4)
+            vivid = out / peak                              # the screen's own colours at full brightness
+            out = out * (0.40 + 0.60 * lvl) + vivid * (0.55 * beat)
+        if self.flash >= 0.01:
+            out = out + self.flash_color[None, :] * self.flash
+            self.flash *= float(np.exp(-dt / 0.16))
+        return np.clip(out, 0, 1.5).astype(np.float32)
 
     # -- per captured frame (capture thread)
     def _on_frame(self, rgb):
@@ -55,7 +87,27 @@ class ScreenMode:
         sat = float(self.cfg["look"]["saturation"])
         if abs(sat - 1.0) > 1e-3:
             tgt = saturate(tgt, sat)
+        if self.cfg["look"].get("screen_style") == "action":
+            self._detect_flash(rgb)
         self.target = tgt.astype(np.float32)
+
+    def _detect_flash(self, rgb):
+        """Muzzle flashes / explosions anywhere in the picture -> a quick flash on the whole strip."""
+        now = time.monotonic()
+        fdt = min(0.2, now - self._last_frame_t)
+        self._last_frame_t = now
+        lin = SRGB_TO_LIN[rgb[::3, ::3]].reshape(-1, 3)        # sparse grid of the whole frame
+        lum = lin @ LUMA
+        mean = float(lum.mean())
+        avg = self._lum_avg if self._lum_avg is not None else mean
+        if mean > avg * 1.45 + 0.02 and mean > 0.035:
+            k = min(1.0, (mean - avg * 1.2) / (avg + 0.06)) * float(self.cfg["look"].get("flash", 0.8))
+            thr = np.quantile(lum, 0.92)
+            col = lin[lum >= thr].mean(axis=0)
+            col = col / max(float(col.max()), 1e-4)
+            if k > self.flash:
+                self.flash, self.flash_color = k, col.astype(np.float32)
+        self._lum_avg = avg + (mean - avg) * (1 - np.exp(-fdt / 0.6))
 
     def _weights(self, w, h, rect):
         """Sparse per-LED sampling weights: (pixel indices, weights, segment starts)."""

@@ -16,7 +16,8 @@ DEFAULTS = {
     # (AStrip 5: left 14, top 26, right 14, bottom 13+13); segments are the fallback.
     "layout": {"auto": True, "segments": [["left", 14], ["top", 26], ["right", 14], ["bottom", 26]]},
     "capture": {"monitor": "primary", "monitor_name": None, "fps": 60, "depth": 0.14, "letterbox": True,
-                "aspect": "auto"},          # auto | off | 16:9 | 21:9 | 4:3
+                "aspect": "auto",           # auto | off | 16:9 | 21:9 | 4:3
+                "movie_style": "ambient"},  # what the Movie scene uses: ambient | action
     "look": {
         "brightness": 0.85,
         "saturation": 1.15,
@@ -24,6 +25,9 @@ DEFAULTS = {
         "warmth": 0.0,
         "smoothing": "normal",          # soft | normal | instant
         "white_balance": [1.0, 1.0, 1.0],
+        "screen_style": "ambient",      # ambient | action (instant flashes for blasts/gunfire)
+        "flash": 0.8,                   # strength of action flashes
+        "music_react": False,           # screen sync + beat reaction (music videos)
     },
     "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
     "music": {"sensitivity": 0.5},
