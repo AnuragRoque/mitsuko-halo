@@ -69,6 +69,11 @@ def main(argv=None):
         return 1
 
     _setup_logging()
+    try:   # own taskbar identity, so Windows shows our icon instead of Python's
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Mitsuko.Halo")
+    except Exception:
+        pass
     log = logging.getLogger("halo")
     log.info("Halo starting")
     if cfg["close_ambit"]:

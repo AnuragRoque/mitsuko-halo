@@ -347,20 +347,23 @@ class Tray(QObject):
             self._last_rgb = key
         dev = {"connected": s["port"], "busy": "strip busy"}.get(s["device"], "no strip")
         what = s.get("scene_title") or "-"
-        self.tray.setToolTip(f"Halo · {what} · {round(s['brightness'] * 100)}% · {dev}")
+        self.tray.setToolTip(f"MITSUKO Halo · {what} · {round(s['brightness'] * 100)}% · {dev}"
+                             + (" · performance mode" if s.get("performance") else ""))
 
 
 # ---------------------------------------------------------------- entry
 def run_ui(engine, ctrl, cfg, show_window=True):
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    app.setApplicationName("Halo")
+    app.setApplicationName("MITSUKO Halo")
+    app_icon = QIcon(str(pathlib.Path(__file__).with_name("assets") / "halo.ico"))
+    app.setWindowIcon(app_icon)
     bridge = Bridge()
     combo = cfg["hotkey"]
     label = "+".join(p.capitalize() for p in combo.split("+"))
     bar = CommandBar(ctrl, bridge, label)
     bridge.show_bar.connect(bar.show_bar)
-    studio = Studio(engine, ctrl, make_icon((140, 120, 255)), is_autostart, set_autostart)
+    studio = Studio(engine, ctrl, app_icon, is_autostart, set_autostart)
     bridge.open_studio.connect(studio.show_window)
     bridge.snapshot.connect(studio.snapshot)
 
