@@ -31,6 +31,18 @@ DEFAULTS = {
     },
     "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
     "music": {"sensitivity": 0.5},
+    # Switch screen sync to Movie / Gaming when something goes fullscreen on the captured monitor.
+    "auto": {"enabled": True, "games": True,
+             "video_apps": ["vlc.exe", "mpc-hc64.exe", "mpc-hc.exe", "mpc-be64.exe", "potplayermini64.exe",
+                            "potplayer.exe", "mpv.exe", "wmplayer.exe", "video.ui.exe", "microsoft.media.player.exe",
+                            "kodi.exe", "stremio.exe", "plex.exe", "webtorrent.exe", "netflix.exe", "wwahost.exe",
+                            "smplayer.exe", "kmplayer.exe", "jellyfin.exe", "applicationframehost.exe"],
+             "browsers": ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "opera_gx.exe",
+                          "vivaldi.exe", "arc.exe", "zen.exe", "browseros.exe"],
+             "ignore": ["explorer.exe", "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe",
+                        "lockapp.exe", "textinputhost.exe", "pythonw.exe", "python.exe", "code.exe",
+                        "windowsterminal.exe", "snippingtool.exe", "screenclippinghost.exe", "taskmgr.exe",
+                        "powerpnt.exe", "claude.exe"]},
     # Low-power static light: no capture, no audio, render loop idles.
     "performance": {"enabled": False, "scene": "warm"},
     "hotkey": "ctrl+alt+l",

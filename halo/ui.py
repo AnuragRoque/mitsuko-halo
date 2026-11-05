@@ -300,6 +300,7 @@ class Tray(QObject):
         self._add(m, "Music sync", lambda: ap([{"scene": "music"}]), s["mode"] == "music")
         self._add(m, "Music video", lambda: ap([{"scene": "music video"}]), s["scene"] == "music video")
         self._add(m, "Performance mode", lambda: ap([{"performance": not s["performance"]}]), s["performance"])
+        self._add(m, "Auto Movie / Gaming", self._toggle_auto, bool(self.engine.cfg["auto"].get("enabled")))
         scenes = m.addMenu("Scenes")
         by_cat = {}
         for key, sc in self.engine.scenes.items():
@@ -328,6 +329,11 @@ class Tray(QObject):
         self._add(m, "Start with Windows", lambda: set_autostart(not is_autostart()), is_autostart())
         self._add(m, "Open settings folder", lambda: os.startfile(str(APP_DIR)))
         self._add(m, "Quit Halo (lights off)", self.quit_cb)
+
+    def _toggle_auto(self):
+        a = self.engine.cfg["auto"]
+        a["enabled"] = not a.get("enabled")
+        self.engine.cfg.save_soon()
 
     def _tick(self):
         s = self.engine.snapshot()

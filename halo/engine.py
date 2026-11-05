@@ -56,6 +56,7 @@ class Engine:
         self.screen = ScreenMode(self.layout, cfg, self.analyzer)
         self.perf = False
         self._perf_prev = None
+        self.auto = None
         self.mode = None
         self.mode_name = None
         self.scene_name = None
@@ -98,10 +99,15 @@ class Engine:
         if self.cfg["performance"].get("enabled"):
             self.cfg["performance"]["enabled"] = False
             self.set_performance(True)
+        from .automode import AutoMode
+        self.auto = AutoMode(self)
+        self.auto.start()
         self._thread = threading.Thread(target=self._run, name="halo-render", daemon=True)
         self._thread.start()
 
     def stop(self):
+        if self.auto:
+            self.auto.stop()
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2)
@@ -391,6 +397,8 @@ class Engine:
             "music_alive": self.analyzer.alive,
             "performance": self.perf,
             "performance_scene": self.cfg["performance"].get("scene", "warm"),
+            "auto": self.auto.active if self.auto else None,
+            "auto_enabled": bool(self.cfg["auto"].get("enabled")),
             "screen_style": self.look.get("screen_style", "ambient"),
             "movie_style": self.cfg["capture"].get("movie_style", "ambient"),
             "music_react": bool(self.look.get("music_react")),
