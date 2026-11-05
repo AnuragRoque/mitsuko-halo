@@ -195,6 +195,50 @@ def ask_ollama(prompt, cfg):
 
 PROVIDERS = {"claude_code": ask_claude_code, "openai": ask_openai, "ollama": ask_ollama}
 
+GEN_PROMPT = """Design ONE ambient-light scene for an 80-LED strip around a PC monitor.
+Reply with ONLY a JSON object (no prose, no code fences) with exactly these keys:
+{"title": "<1-3 words>", "motion": "<one of: %(motions)s>", "overlay": "<one of: %(overlays)s>",
+ "direction": "cw"|"ccw"|"mirror", "palette": ["#rrggbb", ... 1-6 colours], "accent": "#rrggbb",
+ "speed": 0-1, "intensity": 0-1, "brightness": 0-1, "background": 0-1, "tail": 0-1, "count": 1-8}
+Motions: %(motion_help)s
+Overlays: none, breathe (slow pulse), sparkle (random sparkles in the accent colour), flicker, rise
+(fills up from the bottom), marquee (marching), northstar (bright star at the top).
+background = brightness of LEDs not lit by moving lights/sparkles (0 = fully off).
+tail = tail/band length for comet, scanner, rebound, shuttle. count = number of moving lights/bands.
+Choose colours and motion that truly evoke the description. Avoid near-white unless asked.
+Description: %(text)s
+"""
+
+
+def generate_scene(text, cfg_ai):
+    """Ask the AI for a complete editor scene. Returns a normalized scene dict (not saved)."""
+    from .effects import normalize_scene
+    fn = PROVIDERS.get(cfg_ai.get("provider"))
+    if fn is None:
+        raise RuntimeError("AI is off - pick a provider in Settings")
+    prompt = GEN_PROMPT % {"motions": ", ".join(MOTIONS), "overlays": ", ".join(OVERLAYS), "text": text,
+                           "motion_help": "; ".join(f"{k}={v[1]}" for k, v in MOTION_INFO.items() if k != "paint")}
+    reply = fn(prompt, cfg_ai)
+    log.info("AI scene reply: %s", reply[:400])
+    obj = extract_json(reply)
+    if isinstance(obj.get("scene_def"), dict):
+        obj = obj["scene_def"]
+    pal = [p for p in obj.get("palette", []) if is_hex(p)][:6]
+    if not pal:
+        raise RuntimeError("AI reply had no usable colours")
+    clean = {
+        "title": re.sub(r"[^a-zA-Z0-9 \-]", "", str(obj.get("title") or text))[:30] or "AI scene",
+        "palette": pal,
+        "motion": obj.get("motion") if obj.get("motion") in MOTIONS and obj.get("motion") != "paint" else "drift",
+        "overlay": obj.get("overlay") if obj.get("overlay") in OVERLAYS else "none",
+        "direction": obj.get("direction") if obj.get("direction") in ("cw", "ccw", "mirror") else "cw",
+        "accent": obj.get("accent") if is_hex(obj.get("accent", "")) else pal[-1],
+        "speed": _num(obj.get("speed"), 0, 1, 0.35), "intensity": _num(obj.get("intensity"), 0, 1, 0.5),
+        "brightness": _num(obj.get("brightness"), 0.05, 1, 0.8), "background": _num(obj.get("background"), 0, 1, 0.0),
+        "tail": _num(obj.get("tail"), 0, 1, 0.3), "count": int(_num(obj.get("count"), 1, 8, 1)),
+    }
+    return normalize_scene(clean)
+
 
 def enabled(cfg_ai):
     return cfg_ai.get("provider") in PROVIDERS
