@@ -45,6 +45,8 @@ DEFAULTS = {
                         "powerpnt.exe", "claude.exe"]},
     # Low-power static light: no capture, no audio, render loop idles.
     "performance": {"enabled": False, "scene": "warm"},
+    "ui": {"theme": "halo", "tint": False, "animate": True, "mica": False},
+    "favourites": [],
     "hotkey": "ctrl+alt+l",
     "ai": {
         "provider": "claude_code",      # claude_code | openai | ollama | none
