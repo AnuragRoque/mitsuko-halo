@@ -39,7 +39,20 @@ class LedDevice:
         self.info = None
         self.status = "disconnected"      # connected | busy | disconnected
         self._next_try = 0.0
-        self._header = b"\xAA\x55\x01" + (1 + 3 * n).to_bytes(2, "big") + b"\x00"
+        self.set_count(n)
+
+    def set_count(self, n):
+        self.n = int(n)
+        self._header = b"\xAA\x55\x01" + (1 + 3 * self.n).to_bytes(2, "big") + b"\x00"
+
+    def layout_segments(self):
+        """LED layout from the strip's own info bytes [bottomA, bottomB, left, top, right] (AStrip 5:
+        13, 13, 14, 26, 14), as clockwise segments from the bottom of the left side."""
+        segs = (self.info or {}).get("segments")
+        if not segs or len(segs) != 5 or not all(segs):
+            return None
+        b1, b2, left, top, right = segs
+        return [["left", left], ["top", top], ["right", right], ["bottom", b1 + b2]]
 
     def connect(self):
         port = find_port(self.pref)

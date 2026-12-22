@@ -12,9 +12,12 @@ LOG_PATH = APP_DIR / "halo.log"
 
 DEFAULTS = {
     "device": {"port": "auto", "baud": 460800, "fps": 100},
-    # Clockwise from the bottom of the left side (verified on the real strip).
-    "layout": {"segments": [["left", 13], ["top", 26], ["right", 13], ["bottom", 28]]},
-    "capture": {"monitor": "primary", "fps": 60, "depth": 0.14, "letterbox": True},
+    # Clockwise from the bottom of the left side. auto = read from the strip's info bytes
+    # (AStrip 5: left 14, top 26, right 14, bottom 13+13); segments are the fallback.
+    "layout": {"auto": True, "segments": [["left", 14], ["top", 26], ["right", 14], ["bottom", 26]]},
+    "capture": {"monitor": "primary", "monitor_name": None, "fps": 60, "depth": 0.14, "letterbox": True,
+                "aspect": "auto",           # auto | off | 16:9 | 21:9 | 4:3
+                "movie_style": "ambient"},  # what the Movie scene uses: ambient | action
     "look": {
         "brightness": 0.85,
         "saturation": 1.15,
@@ -22,9 +25,30 @@ DEFAULTS = {
         "warmth": 0.0,
         "smoothing": "normal",          # soft | normal | instant
         "white_balance": [1.0, 1.0, 1.0],
+        "screen_style": "ambient",      # ambient | action (instant flashes for blasts/gunfire)
+        "flash": 0.8,                   # strength of action flashes
+        "music_react": False,           # screen sync + beat reaction (music videos)
     },
     "state": {"power": True, "mode": "screen", "scene": None, "music_style": "spectrum"},
     "music": {"sensitivity": 0.5},
+    # Switch screen sync to Movie / Gaming when something goes fullscreen on the captured monitor.
+    "auto": {"enabled": True, "games": True,
+             "video_apps": ["vlc.exe", "mpc-hc64.exe", "mpc-hc.exe", "mpc-be64.exe", "potplayermini64.exe",
+                            "potplayer.exe", "mpv.exe", "wmplayer.exe", "video.ui.exe", "microsoft.media.player.exe",
+                            "kodi.exe", "stremio.exe", "plex.exe", "webtorrent.exe", "netflix.exe", "wwahost.exe",
+                            "smplayer.exe", "kmplayer.exe", "jellyfin.exe", "applicationframehost.exe"],
+             "browsers": ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "opera_gx.exe",
+                          "vivaldi.exe", "arc.exe", "zen.exe", "browseros.exe"],
+             "ignore": ["explorer.exe", "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe",
+                        "lockapp.exe", "textinputhost.exe", "pythonw.exe", "python.exe", "code.exe",
+                        "windowsterminal.exe", "snippingtool.exe", "screenclippinghost.exe", "taskmgr.exe",
+                        "powerpnt.exe", "claude.exe"]},
+    # Low-power static light: no capture, no audio, render loop idles.
+    "performance": {"enabled": False, "scene": "warm"},
+    # Bluetooth room lamp (LEDDMX) that follows the strip as one colour. zone: all | top | left | right | bottom
+    "lamp": {"enabled": False, "zone": "all", "name_prefix": "LEDDMX", "address": None, "max_hz": 20},
+    "ui": {"theme": "halo", "tint": False, "animate": True, "mica": False},
+    "favourites": [],
     "hotkey": "ctrl+alt+l",
     "ai": {
         "provider": "claude_code",      # claude_code | openai | ollama | none

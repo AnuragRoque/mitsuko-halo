@@ -32,6 +32,8 @@ class AudioAnalyzer:
         self._smooth = np.zeros(NB, np.float32)
         self._bass_avg = 0.0
         self._last_beat = 0.0
+        self._prev_low = np.zeros(8, np.float32)
+        self._flux_hist = []
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -88,8 +90,17 @@ class AudioAnalyzer:
         bass = float(self._smooth[:5].mean())
         self.level = float(self._smooth.mean())
         self._bass_avg = 0.96 * self._bass_avg + 0.04 * bass
+        # onset detection: spectral flux of the low bands against its recent history
+        low = norm[:8]
+        flux = float(np.maximum(0.0, low - self._prev_low).sum())
+        self._prev_low = low
+        self._flux_hist.append(flux)
+        if len(self._flux_hist) > 43:                                    # ~1 s of history
+            self._flux_hist.pop(0)
+        h = np.asarray(self._flux_hist)
         now = time.monotonic()
-        if bass > self._bass_avg * 1.3 + 0.04 and bass > 0.35 and now - self._last_beat > 0.14:
+        if (flux > h.mean() + 1.4 * h.std() and flux > 0.25 and bass > 0.25 and now - self._last_beat > 0.12) or \
+                (bass > self._bass_avg * 1.35 + 0.05 and bass > 0.4 and now - self._last_beat > 0.18):
             self._last_beat = now
             self.beat = 1.0
 
@@ -143,7 +154,7 @@ class MusicMode:
     def render(self, t, dt):
         an, L = self.an, self.layout
         beat = an.beat
-        an.beat = max(0.0, beat - dt * 4.0)
+        an.beat = max(0.0, beat - dt * 5.5)                 # flash, then close quickly
         if self.style == "pulse":
             self._hue = (self._hue + dt * 0.02 + (0.07 if beat >= 0.99 else 0.0)) % 1.0
             lvl = min(1.0, an.level * 1.3 + beat * 0.35)
@@ -170,6 +181,9 @@ class MusicMode:
             pos = L.sym * (len(an.bands) - 1)
             v = np.interp(pos, np.arange(len(an.bands)), an.bands)
             out = self._pal_at(L.sym) * (0.03 + 0.97 * v ** 1.6)[:, None] + beat * 0.18
+        # brightness follows loudness and jumps on every beat
+        pump = 0.55 + 0.45 * min(1.0, an.level * 1.6) + 0.65 * beat
+        out = out * pump + self._pal_at(L.sym) * (0.22 * beat * beat)
         if self.breathe:
             out = out * (0.75 + 0.25 * np.sin(2 * np.pi * t * 0.25))
         return np.clip(out, 0, 1).astype(np.float32)

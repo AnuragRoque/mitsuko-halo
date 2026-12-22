@@ -1,4 +1,4 @@
-# Halo
+# MITSUKO Halo
 
 Replacement for Ambit for the CH340 "AStrip" (80 LEDs) around the Alienware monitor. It includes
 everything Ambit had: all 98 Ambit scenes in their 8 categories, the 42 colour cards and the 6 music presets.
@@ -11,6 +11,26 @@ On top of that: 100 updates/s screen sync, a full editor, per-LED painting, and 
 - **Ctrl+Alt+L** opens the quick search bar anywhere. Type, then Enter. Shift+Enter asks the AI.
 - *Start with Windows* (Settings page or tray) starts Halo quietly in the tray.
 - Halo closes Ambit automatically when it starts, because only one app can use COM11.
+
+## Smart features
+- **Auto Movie / Gaming.** While you're in screen sync, something going fullscreen on the captured monitor
+  switches the lights: a browser or video player goes to Movie, any other app goes to Gaming. Your settings come
+  back when you leave fullscreen. You can turn this on or off in the Screen page, Settings or the tray.
+- **Movie feel: Ambient or Action.** Action watches the whole picture, not just the edges, for sudden flashes
+  (gunfire, explosions). It flashes the strip in that colour, then fades. Brightening is instant and fading stays
+  smooth. There is also a *Flash strength* slider. The *Action movie* scene always uses Action.
+- **Music.** Brightness follows the loudness and every beat flashes, then drops quickly. **Music video** mode
+  mixes the screen's colours with the beat.
+- **Performance mode.** A still light at full brightness: Warm, Natural, Cool white, Study, Work, Coding, Relax or
+  Night. Screen capture and audio stop and the render loop idles (about 0.3% CPU). Turn it on from Home, the tray
+  or by typing `performance mode`. Picking any other scene turns it off.
+- **Favourites.** Right-click any scene and choose *Add to favourites*. Favourites show first and get their own
+  chip, and they also appear on Home.
+- **AI in Create.** *Generate with AI* fills every field from a description without saving, so you can adjust
+  first. Custom > *New with AI* does the same.
+- **Themes.** Halo Dark (drifting light, ring watermark), Mono, Cinematic / Gaming (neon), and Windows (follows
+  the system light/dark mode and accent colour, with optional Mica). Optionally the app is tinted with the strip's
+  colour.
 
 ## Studio pages
 - **Home**: power, brightness, quick scenes, command box.

@@ -14,6 +14,7 @@ from . import scenes as scenelib
 from .colorutil import warmth_gains
 from .device import LedDevice
 from .effects import MOTIONS, SceneMode, normalize_scene
+from .lamp import ZONES as LAMP_ZONES, BleLamp
 from .layout import Layout
 from .music import MUSIC_STYLES, AudioAnalyzer, MusicMode
 from .screen import ScreenMode
@@ -34,16 +35,30 @@ def _clamp(v, lo, hi):
 class Engine:
     def __init__(self, cfg):
         self.cfg = cfg
-        self.layout = Layout(cfg["layout"]["segments"])
-        n = self.layout.n
         d = cfg["device"]
-        self.device = LedDevice(n=n, port=d["port"], baud=d["baud"])
+        self.device = LedDevice(n=80, port=d["port"], baud=d["baud"])
+        segs = cfg["layout"]["segments"]
+        if segs == [["left", 13], ["top", 26], ["right", 13], ["bottom", 28]]:      # old, slightly wrong map
+            segs = cfg["layout"]["segments"] = [["left", 14], ["top", 26], ["right", 14], ["bottom", 26]]
+        if cfg["layout"].get("auto", True) and self.device.connect():
+            detected = self.device.layout_segments()
+            if detected:
+                if detected != segs:
+                    log.info("LED layout from the strip: %s (was %s)", detected, segs)
+                segs = cfg["layout"]["segments"] = detected
+        self.layout = Layout(segs)
+        self.device.set_count(self.layout.n)
+        self.lamp = BleLamp(cfg["lamp"], on_change=cfg.save_soon)   # optional Bluetooth room lamp
+        n = self.layout.n
         self.fps = int(d["fps"])
         self.cur = np.zeros((n, 3), np.float32)
         self.out = np.zeros((n, 3), np.uint8)
         self.scenes = scenelib.load_all()
-        self.screen = ScreenMode(self.layout, cfg)
         self.analyzer = AudioAnalyzer()
+        self.screen = ScreenMode(self.layout, cfg, self.analyzer)
+        self.perf = False
+        self._perf_prev = None
+        self.auto = None
         self.mode = None
         self.mode_name = None
         self.scene_name = None
@@ -83,10 +98,20 @@ class Engine:
         except Exception:
             log.exception("restore failed; falling back to screen sync")
             self.activate_screen(save=False)
+        if self.cfg["performance"].get("enabled"):
+            self.cfg["performance"]["enabled"] = False
+            self.set_performance(True)
+        from .automode import AutoMode
+        self.auto = AutoMode(self)
+        self.auto.start()
         self._thread = threading.Thread(target=self._run, name="halo-render", daemon=True)
         self._thread.start()
+        if self.cfg["lamp"].get("enabled"):
+            self.lamp.start()
 
     def stop(self):
+        if self.auto:
+            self.auto.stop()
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2)
@@ -94,6 +119,7 @@ class Engine:
             if self.mode:
                 self.mode.deactivate()
         self.device.close(blank=True)
+        self.lamp.stop(off=True)
 
     # ------------------------------------------------------------------ modes
     def _switch(self, mode, mode_name, scene_name=None, scene_def=None, save=True):
@@ -128,6 +154,8 @@ class Engine:
         if kind == "screen":
             for k, v in (sc.get("look") or {}).items():
                 self.look[k] = v
+            if sc.get("movie"):
+                self.look["screen_style"] = self.cfg["capture"].get("movie_style", "ambient")
             self.activate_screen(scene_name=key if key != "screen" else None, save=save)
         elif kind == "music":
             self.activate_music(sc.get("style", "spectrum"), sc.get("palette"), sc.get("breathe", False),
@@ -147,16 +175,78 @@ class Engine:
         sc = self.scenes.get(key) if key else None
         return sc.get("title", key) if sc else (key or "")
 
-    def set_capture_monitor(self, monitor):
+    PERF_SCENES = ("warm", "natural white", "cool white", "study", "work", "coding", "relax", "night")
+
+    def set_performance(self, on, scene=None):
+        """Low-power mode: a static light at full brightness; no capture, no audio, idle render loop."""
+        with self._lock:
+            p = self.cfg["performance"]
+            if scene and scene in self.scenes:
+                p["scene"] = scene
+            if on:
+                if not self.perf:
+                    self._perf_prev = (self.mode_name, self.scene_name, self.scene_def, self.look["brightness"])
+                    self.look["brightness"] = 1.0
+                key = p.get("scene") if p.get("scene") in self.scenes else "warm"
+                sc = dict(self.scenes[key], motion="static", overlay="none")      # always the still version
+                self._switch(SceneMode(sc, self.layout), "scene", key, save=False)
+                self.perf = True
+                p["enabled"] = True
+            elif self.perf:
+                self.perf = False
+                p["enabled"] = False
+                mode, key, sd, bright = self._perf_prev or ("screen", None, None, self.look["brightness"])
+                self.look["brightness"] = bright
+                if key and key in self.scenes:
+                    self.activate_scene(key)
+                elif mode == "custom" and sd:
+                    self.activate_scene_def(sd)
+                elif mode == "music":
+                    self.activate_music(self.state.get("music_style", "spectrum"))
+                else:
+                    self.activate_screen()
+        log.info("performance mode %s (%s)", "on" if self.perf else "off", self.cfg["performance"].get("scene"))
+        self.cfg.save_soon()
+
+    def corner_test(self, seconds=20):
+        """Light the LED on each side of every corner (red = end of a side, green = start of the next)."""
+        with self._lock:
+            prev = (self.mode_name, self.scene_name, self.scene_def)
+            n, leds, start = self.layout.n, ["#000000"] * self.layout.n, 0
+            for _, count in self.layout.segments:
+                leds[start % n] = "#00ff00"
+                leds[(start - 1) % n] = "#ff0000"
+                start += count
+            self.activate_scene_def({"title": "Corner check", "motion": "paint", "leds": leds}, save=False)
+
+        def restore():
+            mode, key, sd = prev
+            with self._lock:
+                if key and key in self.scenes:
+                    self.activate_scene(key, save=False)
+                elif mode == "custom" and sd:
+                    self.activate_scene_def(sd, save=False)
+                elif mode == "music":
+                    self.activate_music(self.state.get("music_style", "spectrum"), save=False)
+                else:
+                    self.activate_screen(save=False)
+
+        t = threading.Timer(seconds, restore)
+        t.daemon = True
+        t.start()
+
+    def set_capture_monitor(self, monitor, name=None):
         self.cfg["capture"]["monitor"] = monitor or "primary"
+        self.cfg["capture"]["monitor_name"] = name
         with self._lock:
             cap = self.screen.capture
             if cap is not None:
                 running = cap.running
                 cap.stop()
-                cap.monitor = self.cfg["capture"]["monitor"]
+                cap.monitor, cap.monitor_name = self.cfg["capture"]["monitor"], name
                 if running:
                     cap.start()
+        log.info("capture monitor -> %s (%s)", monitor, name)
         self.cfg.save_soon()
 
     def current_scene_dict(self):
@@ -181,6 +271,25 @@ class Engine:
                 if not isinstance(a, dict):
                     continue
                 visual = False
+                if "performance" in a or "performance_scene" in a:
+                    self.set_performance(bool(a.get("performance", True)), a.get("performance_scene"))
+                    labels.append("Performance mode " + ("on" if self.perf else "off"))
+                    continue
+                if a.get("movie_style") in ("ambient", "action"):
+                    self.cfg["capture"]["movie_style"] = a["movie_style"]
+                    if self.scene_name == "movie":
+                        self.look["screen_style"] = a["movie_style"]
+                    labels.append(f"Movie feel: {a['movie_style']}")
+                if a.get("screen_style") in ("ambient", "action"):
+                    self.look["screen_style"] = a["screen_style"]
+                    labels.append(f"Screen feel: {a['screen_style']}")
+                if "flash" in a:
+                    self.look["flash"] = _clamp(a["flash"], 0, 1)
+                if "music_react" in a:
+                    self.look["music_react"] = bool(a["music_react"])
+                if self.perf and any(k in a for k in ("scene", "scene_def", "random", "mode", "motion")):
+                    self.perf = False                       # picking something else leaves performance mode
+                    self.cfg["performance"]["enabled"] = False
                 if a.get("toggle_power"):
                     self.set_power(not self.state["power"])
                     labels.append("On" if self.state["power"] else "Off")
@@ -244,6 +353,17 @@ class Engine:
                     if delta_key in a:
                         self.look[key] = _clamp(self.look[key] + float(a[delta_key]), lo, hi)
                         labels.append(fmt(self.look[key]))
+                if "lamp" in a:
+                    on = bool(a["lamp"])
+                    self.cfg["lamp"]["enabled"] = on
+                    if on:
+                        self.lamp.start()
+                    else:                                   # disconnecting can take a second: not under the lock
+                        threading.Thread(target=self.lamp.stop, kwargs={"off": True}, daemon=True).start()
+                    labels.append("Room lamp " + ("on" if on else "off"))
+                if a.get("lamp_zone") in LAMP_ZONES:
+                    self.cfg["lamp"]["zone"] = a["lamp_zone"]
+                    labels.append(f"Lamp follows {a['lamp_zone']}")
                 if a.get("smoothing") in SMOOTHING:
                     self.look["smoothing"] = a["smoothing"]
                     labels.append(f"{a['smoothing'].title()} response")
@@ -287,10 +407,21 @@ class Engine:
             "device": self.device.status,
             "port": self.device.port,
             "fps": round(self.stats["fps"], 1),
-            "capture": {"adapter": cap.adapter, "output": cap.output, "error": cap.error,
+            "capture": {"adapter": cap.adapter, "output": cap.output, "error": cap.error, "note": cap.note,
                         "running": cap.running} if cap else None,
+            "layout": [list(s) for s in self.layout.segments],
             "music_alive": self.analyzer.alive,
+            "performance": self.perf,
+            "performance_scene": self.cfg["performance"].get("scene", "warm"),
+            "auto": self.auto.active if self.auto else None,
+            "auto_enabled": bool(self.cfg["auto"].get("enabled")),
+            "screen_style": self.look.get("screen_style", "ambient"),
+            "movie_style": self.cfg["capture"].get("movie_style", "ambient"),
+            "music_react": bool(self.look.get("music_react")),
             "avg_rgb": [int(v) for v in avg],
+            "lamp": {"enabled": bool(self.cfg["lamp"].get("enabled")), "status": self.lamp.status,
+                     "note": self.lamp.note, "name": self.lamp.name, "zone": self.cfg["lamp"].get("zone", "all"),
+                     "rgb": list(self.lamp.rgb)},
             "scenes": sorted(self.scenes),
         }
 
@@ -336,19 +467,26 @@ class Engine:
                 if not power and not self._sleeping and self.cur.max() < 0.002 and mode is not None:
                     mode.deactivate()                     # faded out: stop capture/audio
                     self._sleeping = True
+                    self.cur[:] = 0.0                     # finish on true black (gamma turns 0.001 into ~4/255)
+                    dirty = True
                 look = self._look_key()
             if dirty or look != last_look:
                 out = self._encode()
                 last_look = look
             changed = last_out is None or not np.array_equal(out, last_out)
-            if changed or now - last_send > 1.0:
+            if changed or now - last_send > 5.0:              # the strip holds the last frame by itself
                 if self.device.send(out):
                     sent += 1
                 last_send, last_out = now, out
             self.out = out
+            self.lamp.push(out, power, self.layout)
             if now - fps_t >= 1.0:
                 self.stats["fps"] = sent / (now - fps_t)
                 sent, fps_t = 0, now
+            if not dirty and settled and (self.perf or (mode is not None and getattr(mode, "static", False))):
+                self._stop.wait(0.25 if self.perf else 0.05)    # nothing is changing: idle
+                next_t = time.perf_counter()
+                continue
             next_t += period
             delay = next_t - time.perf_counter()
             if delay > 0:
@@ -367,6 +505,9 @@ class Engine:
             if d.mean() > 0.18:
                 k[:] = 1.0                                          # scene cut: snap everything
             tau = slow + (fast - slow) * k
+            if self.look.get("screen_style") == "action":           # brightening is instant, fading stays smooth
+                up = target.max(axis=1) > cur.max(axis=1) + 0.002
+                tau = np.where(up, 0.012, tau)
         else:
             tau = np.full(len(cur), 0.03, np.float32)
         a = (1.0 - np.exp(-dt / tau)).astype(np.float32)

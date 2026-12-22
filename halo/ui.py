@@ -298,6 +298,9 @@ class Tray(QObject):
         self._add(m, "Movie", lambda: ap([{"scene": "movie"}]), s["scene"] == "movie")
         self._add(m, "Gaming", lambda: ap([{"scene": "gaming"}]), s["scene"] == "gaming")
         self._add(m, "Music sync", lambda: ap([{"scene": "music"}]), s["mode"] == "music")
+        self._add(m, "Music video", lambda: ap([{"scene": "music video"}]), s["scene"] == "music video")
+        self._add(m, "Performance mode", lambda: ap([{"performance": not s["performance"]}]), s["performance"])
+        self._add(m, "Auto Movie / Gaming", self._toggle_auto, bool(self.engine.cfg["auto"].get("enabled")))
         scenes = m.addMenu("Scenes")
         by_cat = {}
         for key, sc in self.engine.scenes.items():
@@ -327,6 +330,11 @@ class Tray(QObject):
         self._add(m, "Open settings folder", lambda: os.startfile(str(APP_DIR)))
         self._add(m, "Quit Halo (lights off)", self.quit_cb)
 
+    def _toggle_auto(self):
+        a = self.engine.cfg["auto"]
+        a["enabled"] = not a.get("enabled")
+        self.engine.cfg.save_soon()
+
     def _tick(self):
         s = self.engine.snapshot()
         rgb = tuple(s["avg_rgb"])
@@ -339,20 +347,23 @@ class Tray(QObject):
             self._last_rgb = key
         dev = {"connected": s["port"], "busy": "strip busy"}.get(s["device"], "no strip")
         what = s.get("scene_title") or "-"
-        self.tray.setToolTip(f"Halo · {what} · {round(s['brightness'] * 100)}% · {dev}")
+        self.tray.setToolTip(f"MITSUKO Halo · {what} · {round(s['brightness'] * 100)}% · {dev}"
+                             + (" · performance mode" if s.get("performance") else ""))
 
 
 # ---------------------------------------------------------------- entry
 def run_ui(engine, ctrl, cfg, show_window=True):
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    app.setApplicationName("Halo")
+    app.setApplicationName("MITSUKO Halo")
+    app_icon = QIcon(str(pathlib.Path(__file__).with_name("assets") / "halo.ico"))
+    app.setWindowIcon(app_icon)
     bridge = Bridge()
     combo = cfg["hotkey"]
     label = "+".join(p.capitalize() for p in combo.split("+"))
     bar = CommandBar(ctrl, bridge, label)
     bridge.show_bar.connect(bar.show_bar)
-    studio = Studio(engine, ctrl, make_icon((140, 120, 255)), is_autostart, set_autostart)
+    studio = Studio(engine, ctrl, app_icon, is_autostart, set_autostart)
     bridge.open_studio.connect(studio.show_window)
     bridge.snapshot.connect(studio.snapshot)
 
