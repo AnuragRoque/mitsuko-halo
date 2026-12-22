@@ -28,6 +28,23 @@ Windows app that replaces **Ambit** (Zhongyuan Innovation, Flutter) for the user
   bottom 26 (54-79). Read automatically from the info bytes (`device.layout_segments`). An earlier
   13/26/13/28 map was wrong; the engine migrates it.
 
+## Bluetooth room lamp (`lamp.py`, added 2026-12-17)
+- Second light: LEDDMX-03-315D (AC:C2:01:A5:31:5D), the "LED LAMP" Android app's BLE lamp. Its protocol comes from the
+  APK and is described in `...\04 PROJECT MAIN\20 Smart Home\10 Led Lamp bt\README.md`. Service FFE0 / char FFE1, 9-byte packets
+  `7B FF 04 01|00 FF FF FF FF BF` on/off, `7B FF 07 R G B FF FF BF` colour, `7B FF 01 p*32/100 p 00 FF FF BF` brightness.
+- `BleLamp` runs bleak on its own asyncio thread. `engine._run` calls `lamp.push(out, power, layout)` every frame.
+  The frame becomes one colour (`frame_colour`: bright, saturated LEDs weigh more; level = mean LED level), sent on
+  change at up to `max_hz` (20). The lamp's own brightness is pinned to 100% and Halo's look is already in the colour.
+  Halo off → it follows the fade, then sends the off command.
+- Config `lamp: {enabled, zone (all|top|left|right|bottom), name_prefix, address, max_hz}`. Actions `{"lamp": bool}`,
+  `{"lamp_zone": ...}`. `/state` has `lamp: {enabled, status, note, name, zone, rgb}`. Settings has a "Bluetooth room
+  lamp" card. Needs `pip install bleak` (installed in C:\Python312).
+- Only one connection at a time: a connected lamp stops advertising, so Halo can't find it while the phone app,
+  the web page or `LED Lamp.exe` is connected. bleak can't connect by address without seeing an advertisement.
+- `/snapshot` page `"Settings@bottom"` scrolls the page to the end before grabbing.
+- Power off ends on true black: when the fade goes to sleep the engine sets `cur` to 0. Before this, gamma left the
+  strip at about rgb(5,3,2), and the lamp never got its off command. Tested 2026-12-17: colours match the strip exactly.
+
 ## Architecture (halo/)
 - `native/capture.cpp` builds to `halo/halo_capture.dll` (`native/build.cmd`, TDM-GCC). DXGI DuplicateOutput1 on the
   **adapter that owns the monitor**, shrunk to about 160x90 on the GPU with linear-light mips, then a tiny readback.

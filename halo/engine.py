@@ -14,6 +14,7 @@ from . import scenes as scenelib
 from .colorutil import warmth_gains
 from .device import LedDevice
 from .effects import MOTIONS, SceneMode, normalize_scene
+from .lamp import ZONES as LAMP_ZONES, BleLamp
 from .layout import Layout
 from .music import MUSIC_STYLES, AudioAnalyzer, MusicMode
 from .screen import ScreenMode
@@ -47,6 +48,7 @@ class Engine:
                 segs = cfg["layout"]["segments"] = detected
         self.layout = Layout(segs)
         self.device.set_count(self.layout.n)
+        self.lamp = BleLamp(cfg["lamp"], on_change=cfg.save_soon)   # optional Bluetooth room lamp
         n = self.layout.n
         self.fps = int(d["fps"])
         self.cur = np.zeros((n, 3), np.float32)
@@ -104,6 +106,8 @@ class Engine:
         self.auto.start()
         self._thread = threading.Thread(target=self._run, name="halo-render", daemon=True)
         self._thread.start()
+        if self.cfg["lamp"].get("enabled"):
+            self.lamp.start()
 
     def stop(self):
         if self.auto:
@@ -115,6 +119,7 @@ class Engine:
             if self.mode:
                 self.mode.deactivate()
         self.device.close(blank=True)
+        self.lamp.stop(off=True)
 
     # ------------------------------------------------------------------ modes
     def _switch(self, mode, mode_name, scene_name=None, scene_def=None, save=True):
@@ -348,6 +353,17 @@ class Engine:
                     if delta_key in a:
                         self.look[key] = _clamp(self.look[key] + float(a[delta_key]), lo, hi)
                         labels.append(fmt(self.look[key]))
+                if "lamp" in a:
+                    on = bool(a["lamp"])
+                    self.cfg["lamp"]["enabled"] = on
+                    if on:
+                        self.lamp.start()
+                    else:                                   # disconnecting can take a second: not under the lock
+                        threading.Thread(target=self.lamp.stop, kwargs={"off": True}, daemon=True).start()
+                    labels.append("Room lamp " + ("on" if on else "off"))
+                if a.get("lamp_zone") in LAMP_ZONES:
+                    self.cfg["lamp"]["zone"] = a["lamp_zone"]
+                    labels.append(f"Lamp follows {a['lamp_zone']}")
                 if a.get("smoothing") in SMOOTHING:
                     self.look["smoothing"] = a["smoothing"]
                     labels.append(f"{a['smoothing'].title()} response")
@@ -403,6 +419,9 @@ class Engine:
             "movie_style": self.cfg["capture"].get("movie_style", "ambient"),
             "music_react": bool(self.look.get("music_react")),
             "avg_rgb": [int(v) for v in avg],
+            "lamp": {"enabled": bool(self.cfg["lamp"].get("enabled")), "status": self.lamp.status,
+                     "note": self.lamp.note, "name": self.lamp.name, "zone": self.cfg["lamp"].get("zone", "all"),
+                     "rgb": list(self.lamp.rgb)},
             "scenes": sorted(self.scenes),
         }
 
@@ -448,6 +467,8 @@ class Engine:
                 if not power and not self._sleeping and self.cur.max() < 0.002 and mode is not None:
                     mode.deactivate()                     # faded out: stop capture/audio
                     self._sleeping = True
+                    self.cur[:] = 0.0                     # finish on true black (gamma turns 0.001 into ~4/255)
+                    dirty = True
                 look = self._look_key()
             if dirty or look != last_look:
                 out = self._encode()
@@ -458,6 +479,7 @@ class Engine:
                     sent += 1
                 last_send, last_out = now, out
             self.out = out
+            self.lamp.push(out, power, self.layout)
             if now - fps_t >= 1.0:
                 self.stats["fps"] = sent / (now - fps_t)
                 sent, fps_t = 0, now

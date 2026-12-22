@@ -7,7 +7,7 @@ import time
 import numpy as np
 from PySide6.QtCore import QObject, QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QCheckBox, QScrollArea, QComboBox, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QListView, QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox,
                                QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -1130,6 +1130,26 @@ class SettingsPage(QWidget):
         aic.body.addLayout(g)
         grid.addWidget(aic, 2, 1)
 
+        lampc = Card("Bluetooth room lamp", "lightbulb", "#f59e0b",
+                     "Your LEDDMX lamp copies the strip: films, music, scenes and power.")
+        self.lamp_on = QCheckBox("Room lamp follows Halo")
+        self.lamp_on.setChecked(bool(cfg["lamp"].get("enabled")))
+        self.lamp_on.toggled.connect(lambda on: ap([{"lamp": on}]))
+        lampc.body.addWidget(self.lamp_on)
+        zrow = QHBoxLayout()
+        zrow.addWidget(label("Copy the colour from"))
+        self.lamp_zone = QComboBox()
+        for t, k in (("The whole strip", "all"), ("Top edge", "top"), ("Left edge", "left"),
+                     ("Right edge", "right"), ("Bottom edge", "bottom")):
+            self.lamp_zone.addItem(t, k)
+        self.lamp_zone.setCurrentIndex(max(0, self.lamp_zone.findData(cfg["lamp"].get("zone", "all"))))
+        self.lamp_zone.currentIndexChanged.connect(lambda *_: ap([{"lamp_zone": self.lamp_zone.currentData()}]))
+        zrow.addWidget(self.lamp_zone, 1)
+        lampc.body.addLayout(zrow)
+        self.lamp_info = label("", "muted", wrap=True)
+        lampc.body.addWidget(self.lamp_info)
+        grid.addWidget(lampc, 3, 0, 1, 2)
+
         dev = Card("Startup & device", "power", "#94a3b8")
         auto = QCheckBox("Start MITSUKO Halo with Windows (in the tray)")
         auto.setChecked(autostart_get())
@@ -1160,7 +1180,7 @@ class SettingsPage(QWidget):
         brow.addWidget(b2)
         brow.addStretch(1)
         dev.body.addLayout(brow)
-        grid.addWidget(dev, 3, 0, 1, 2)
+        grid.addWidget(dev, 4, 0, 1, 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
         v.addLayout(grid)
@@ -1191,6 +1211,16 @@ class SettingsPage(QWidget):
         self.perf_on.blockSignals(True)
         self.perf_on.setChecked(s["performance"])
         self.perf_on.blockSignals(False)
+        lamp = s.get("lamp") or {}
+        self.lamp_on.blockSignals(True)
+        self.lamp_on.setChecked(bool(lamp.get("enabled")))
+        self.lamp_on.blockSignals(False)
+        if not lamp.get("enabled"):
+            self.lamp_info.setText("Off. The lamp can still be used from its own app.")
+        elif lamp.get("status") == "connected":
+            self.lamp_info.setText(f"Connected to {lamp.get('name')} · now showing rgb{tuple(lamp.get('rgb', []))}")
+        else:
+            self.lamp_info.setText(lamp.get("note") or lamp.get("status", ""))
         info = self.st.engine.device.info or {}
         self.dev.setText(f"Strip: {s['device']} on {s['port'] or '-'} · {info.get('led_count', '?')} LEDs · "
                          f"layout {', '.join(f'{a} {b}' for a, b in s.get('layout', []))} · {s['fps']:.0f} updates/s")
@@ -1373,12 +1403,21 @@ class Studio(QMainWindow):
             themes.apply_window_effects(self, CURRENT["t"], bool(self.engine.cfg["ui"].get("mica")))
 
     def snapshot(self, page, path):
-        """Render this window (not the screen) to a PNG - used for testing the UI."""
+        """Render this window (not the screen) to a PNG - used for testing the UI.
+        "Settings@bottom" scrolls the page to the end first."""
+        page, _, where = page.partition("@")
         if page in self.PAGES:
             self.side.setCurrentRow(self.PAGES.index(page))
         if page.startswith("theme:"):
             self.apply_theme(page.split(":", 1)[1])
-        QTimer.singleShot(350, lambda: self.grab().save(path))
+
+        def grab():
+            sa = self.stack.currentWidget()
+            if where == "bottom" and isinstance(sa, QScrollArea):
+                sa.verticalScrollBar().setValue(sa.verticalScrollBar().maximum())
+            QTimer.singleShot(150, lambda: self.grab().save(path))
+
+        QTimer.singleShot(350, grab)
 
     def closeEvent(self, e):           # keep running in the tray
         e.ignore()

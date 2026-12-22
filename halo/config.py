@@ -45,6 +45,8 @@ DEFAULTS = {
                         "powerpnt.exe", "claude.exe"]},
     # Low-power static light: no capture, no audio, render loop idles.
     "performance": {"enabled": False, "scene": "warm"},
+    # Bluetooth room lamp (LEDDMX) that follows the strip as one colour. zone: all | top | left | right | bottom
+    "lamp": {"enabled": False, "zone": "all", "name_prefix": "LEDDMX", "address": None, "max_hz": 20},
     "ui": {"theme": "halo", "tint": False, "animate": True, "mica": False},
     "favourites": [],
     "hotkey": "ctrl+alt+l",
